@@ -2,194 +2,438 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Four years of AI and mathematics</title>
-<meta name="description" content="A scroll-driven calendar-proportional timeline of AI's rise from school mathematics to historic mathematical discoveries.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Four Years of AI and Mathematics</title>
+<meta name="description" content="The rapid progression from school mathematics to million-dollar conjectures and the foundations of modern cryptography, 2022–2026.">
 <style>
-:root{--ink:#152b3a;--muted:#637180;--soft:#e1e7eb;--paper:#fff;--calendar:#9daeb9;--measure:1020px;--axis:83px;--lead:clamp(60px,9vw,128px);--left:calc(var(--axis) + var(--lead));--stage:100vh}
-*{box-sizing:border-box}html{scrollbar-gutter:stable;overflow-anchor:none}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:#216486;text-underline-offset:3px}a:focus-visible{outline:2px solid #216486;outline-offset:3px}h1,h2,p{margin:0}header,.after{max-width:var(--measure);padding:0 30px;margin:auto}header{padding-top:46px;padding-bottom:22px}header .range{color:#536b7b;font-size:14px;font-weight:650;letter-spacing:.065em;margin-bottom:9px}h1{font-size:clamp(36px,5.2vw,66px);font-weight:680;line-height:1.03;letter-spacing:-.055em;max-width:880px}header .intro{font-size:clamp(16px,2vw,20px);max-width:760px;color:var(--muted);margin-top:16px}header .instruction{font-size:14px;color:#627789;margin-top:21px;display:flex;align-items:center;gap:8px}.instruction span{display:inline-block;width:15px;height:29px;border:1px solid #a1b3be;border-radius:10px;position:relative}.instruction span:after{content:"";position:absolute;width:3px;height:7px;background:#6e8797;left:5px;top:5px;border-radius:5px}
-.timeline{position:relative;max-width:var(--measure);margin:0 auto;min-height:100vh}
-.stage{position:sticky;top:0;height:var(--stage);overflow:hidden;overflow:clip;isolation:isolate;background:#fff}
-.stage .linework{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.axis-main{stroke:#98a9b4;stroke-width:1.3;fill:none}
-.axis-tick{stroke:#b4c0c7;stroke-width:1;fill:none}
-.axis-year{font-family:inherit;font-size:13px;font-weight:650;fill:#627789;text-anchor:end}
-.connector{fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
-.dot{stroke:white;stroke-width:1.5}
-.focus-guide{stroke:#ccd7dd;stroke-width:1;stroke-dasharray:2 5;opacity:.62}
-.axis-now{font-size:11px;fill:#7b8e9a;text-anchor:end;font-weight:500}
-.cards{position:absolute;inset:0;pointer-events:none}
-.milestone{position:absolute;left:var(--left);right:30px;top:0;margin:0;max-width:760px;background:white;pointer-events:auto;will-change:transform;padding:17px 0 17px 22px;border-left:2px solid color-mix(in srgb,var(--c),white 64%);transition:border-color .13s linear}
-.milestone.closest{border-left-color:var(--c)}
-.meta{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:3px;align-items:baseline;margin-bottom:6px;font-weight:650}
-.date{font-variant-numeric:tabular-nums;color:var(--c);font-size:14px;white-space:nowrap}
-.gap{font-size:12px;color:#738291;font-weight:500}
-.milestone h2{font-size:clamp(22px,3.1vw,35px);letter-spacing:-.038em;line-height:1.12;font-weight:680;margin:0 0 9px;max-width:720px}
-.kind{font-size:12px;color:var(--c);font-weight:650;line-height:1.3;margin-bottom:8px}
-.facts{display:flex;gap:13px 23px;flex-wrap:wrap;align-items:flex-start;margin:11px 0 11px}
-.fact{display:flex;flex-direction:column;flex:0 1 auto;max-width:180px;min-width:86px}
-.fact b{font-size:clamp(23px,3vw,34px);line-height:1;letter-spacing:-.037em;color:var(--c);font-variant-numeric:tabular-nums}
-.fact span{font-size:12px;color:#63727e;line-height:1.25;margin-top:4px}
-.milestone p{font-size:15.5px;line-height:1.47;margin-bottom:8px;max-width:730px}
-.milestone .meaning{color:#334b5b}
-.milestone .status{font-size:13px;line-height:1.42;color:#6b7b86;margin:9px 0 0}
-.sources{font-size:12px;display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:8px}
-.sources a{overflow-wrap:anywhere}
-.after{padding-top:40px;padding-bottom:70px;border-top:1px solid var(--soft)}
-.stakes{display:grid;grid-template-columns:1fr 1fr;gap:30px}
-.stakes article h2{font-size:24px;letter-spacing:-.03em;margin-bottom:13px}
-.stakes p{font-size:15px;color:var(--muted);margin:10px 0}
-.numbers{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.numbers b{font-size:28px;letter-spacing:-.04em;line-height:1.1}.numbers span{font-size:14px;color:var(--muted)}
-.milestones{display:flex;gap:5px;margin:14px 0;max-width:400px}.milestones div{height:7px;border-radius:3px;flex:1;background:#dfe5e8}.milestones .solved{background:#297b6f}.milestones .active{background:#b5832c}.milestones .partial{background:#b5832c;opacity:.55}
-.key{display:flex;flex-wrap:wrap;gap:5px 11px;font-size:12px;color:var(--muted)}
-.method{margin-top:30px;color:var(--muted);font-size:14px;line-height:1.5}.method summary{cursor:pointer;font-weight:650;color:#456476}.method p{margin:10px 0}.method ol{padding-left:22px}.method li{margin:5px 0}
-.footer-note{font-size:13px;color:#6e7f89;margin-top:25px}
-@media(max-width:700px){
-:root{--axis:38px;--lead:31px}
-header,.after{padding-left:18px;padding-right:18px}header{padding-top:28px;padding-bottom:12px}header .intro{margin-top:12px}header .instruction{margin-top:16px;font-size:13px}
-h1{font-size:clamp(31px,8.4vw,49px)}
-.axis-year{font-size:11px}
-.axis-now{font-size:9px}
-.milestone{right:14px;padding:12px 0 12px 10px}
-.milestone h2{font-size:clamp(21px,5.7vw,28px);margin-bottom:7px}
-.meta{column-gap:8px;margin-bottom:4px}
-.date{font-size:13px}.gap{font-size:11px}.kind{font-size:11px;margin-bottom:6px}
-.facts{margin:9px 0;gap:8px 13px}.fact{max-width:125px;min-width:70px}.fact b{font-size:25px}.fact span{font-size:11px}
-.milestone p{font-size:15px;line-height:1.44;margin-bottom:7px}
-.milestone .status{font-size:12px;line-height:1.4;margin-top:8px}
-.sources{font-size:12px;gap:2px 9px;margin-top:6px}
-.stakes{grid-template-columns:1fr;gap:25px}.after{padding-top:30px}
+:root{
+  --paper:#f8f7f3;--ink:#242625;--secondary:#505451;--muted:#747770;--line:#c5c6bc;--accent:#a04430;
+  --page:1100px;--axis:clamp(65px,8vw,110px);--lead:clamp(63px,10vw,142px);--annotation:calc(var(--axis) + var(--lead));
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-@media(max-width:360px){:root{--axis:33px;--lead:24px}.milestone{right:9px;padding-left:8px}.milestone p{font-size:14px}.milestone .status{font-size:12px}.fact b{font-size:23px}}
-@media(prefers-reduced-motion:reduce){.milestone{transition:none}}
-@media print{header{padding:10px 0}.instruction,.linework{display:none!important}.timeline{height:auto!important;min-height:0}.stage,.cards{position:static;height:auto!important;overflow:visible}.milestone{position:static!important;transform:none!important;break-inside:avoid;margin:12px 0;padding:10px 15px;max-width:none}.after{padding:15px 0}body{font-size:12px}.stakes{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box}html{overflow-anchor:none;scrollbar-gutter:stable}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans);-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration-color:#8f9187;text-underline-offset:.2em;text-decoration-thickness:1px}a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}h1,h2,h3,p{margin:0}b,strong{font-weight:680}
+.masthead,.conclusion{max-width:var(--page);margin:0 auto;padding:0 clamp(24px,5vw,66px)}
+.masthead{padding-top:clamp(42px,8vw,94px);padding-bottom:30px}
+.masthead .range{font-size:.8rem;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:22px}
+h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem);font-weight:400;line-height:.99;letter-spacing:-.065em}
+.masthead .dek{max-width:740px;margin-top:27px;font-size:clamp(1.04rem,1.9vw,1.34rem);line-height:1.5;color:var(--secondary)}
+.masthead .guidance{display:flex;align-items:center;gap:11px;margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+.guidance svg{width:15px;height:23px;flex:none;stroke:var(--accent)}
+.timeline{max-width:var(--page);margin:0 auto;position:relative}
+.stage{position:relative}
+.linework{display:none}
+.entries{margin-left:var(--annotation);padding-right:clamp(24px,5vw,66px)}
+.milestone{max-width:760px;margin:0 0 46px;--emphasis:0;--headline-scale:1}
+.milestone .meta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.meta time{font-size:.875rem;letter-spacing:.055em;text-transform:uppercase;font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums}
+.milestone h2{font-family:var(--serif);font-weight:400;letter-spacing:-.045em;font-size:clamp(1.8rem,3.25vw,3.15rem);line-height:1.08;margin-bottom:12px;transform-origin:left center}
+.milestone .lead{font-size:1.03rem;line-height:1.49;color:var(--ink);max-width:65ch}
+.milestone p+p{margin-top:8px}
+.milestone .note{font-size:.875rem;color:var(--secondary);line-height:1.47;margin-top:10px;max-width:68ch}
+.milestone .metric{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 13px;margin:2px 0 10px}
+.metric strong{font-family:var(--serif);font-size:clamp(1.85rem,3.65vw,3rem);font-weight:400;letter-spacing:-.055em;line-height:1.08;color:var(--accent);font-variant-numeric:lining-nums tabular-nums}
+.metric span{font-size:.9rem;font-weight:550;color:var(--secondary)}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) auto;max-width:490px;margin-top:12px;gap:0 10px;font-size:.91rem;line-height:1.35}
+.exam>div{display:contents}.exam dt,.exam dd{margin:0;padding:5px 0;border-bottom:1px solid #deded6}.exam dt{color:var(--secondary)}.exam dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:630;color:var(--ink)}.exam dd small{font-size:.8em;font-weight:450;color:var(--secondary);white-space:nowrap}
+.references{display:flex;flex-wrap:wrap;gap:3px 13px;margin-top:12px;font-size:.79rem;line-height:1.45;color:var(--secondary)}
+.references a{overflow-wrap:anywhere}
+.illustration{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;margin:13px 0}
+.illustration .comparison{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.55rem);letter-spacing:-.05em;line-height:1.13}
+.comparison b{font-weight:400;color:var(--accent)}
+.illustration .note{margin-top:6px}
+.js .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;overflow:clip;isolation:isolate}
+.js .linework{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.js .entries{position:absolute;inset:0;margin:0;padding:0;pointer-events:none}
+.js .milestone{position:absolute;top:0;left:var(--annotation);right:clamp(24px,5vw,66px);margin:0;pointer-events:auto;will-change:transform;padding:7px 5px 7px 0}
+.js .milestone h2{transform:scale(var(--headline-scale));color:color-mix(in srgb,var(--accent) calc(var(--emphasis)*100%),var(--ink))}
+.js .milestone .meta time{color:color-mix(in srgb,var(--accent) calc(35% + var(--emphasis)*65%),var(--muted))}
+.js .milestone .lead{color:color-mix(in srgb,var(--ink) calc(78% + var(--emphasis)*22%),var(--muted))}
+.axis-main{stroke:#858981;stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+.axis-tick{stroke:#9da096;stroke-width:1;vector-effect:non-scaling-stroke}
+.axis-year{font:650 13px var(--sans);letter-spacing:.025em;fill:#626760;text-anchor:end;font-variant-numeric:tabular-nums}
+.axis-quarter{font:11px var(--sans);fill:#80847a;text-anchor:end}
+.connector{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dot{stroke:var(--paper);stroke-width:.6}
+.focus-tick{stroke:#a04430;stroke-width:1.1;opacity:.64}
+.conclusion{padding-top:54px;padding-bottom:70px;border-top:1px solid var(--line)}
+.conclusion h2{font:400 clamp(2.4rem,5.1vw,4.5rem)/1.05 var(--serif);letter-spacing:-.055em;margin-bottom:26px}
+.recap{display:grid;grid-template-columns:82px 1fr;gap:0;margin-bottom:40px;max-width:800px}
+.recap dt,.recap dd{border-top:1px solid var(--line);margin:0;padding:13px 0;font-size:1rem;line-height:1.45}
+.recap dt{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+.recap dd{color:var(--secondary)}
+.final-numbers{display:grid;grid-template-columns:1.6fr .8fr 1fr;gap:24px;max-width:900px;border-block:1px solid var(--line);padding:25px 0;margin-bottom:15px}
+.final-numbers strong{font:400 clamp(2.3rem,4.5vw,4.1rem)/1 var(--serif);letter-spacing:-.065em;color:var(--accent);white-space:nowrap}
+.final-numbers span{display:block;font-size:.9rem;line-height:1.4;color:var(--secondary);margin-top:8px}
+.conclusion .historical{font-size:1rem;max-width:690px;margin-top:22px}
+.conclusion .qualification{font-size:.875rem;color:var(--secondary);max-width:76ch;margin-top:12px}
+.method{font-size:.875rem;line-height:1.55;color:var(--secondary);margin-top:34px;max-width:840px}.method summary{cursor:pointer;font-weight:650;color:var(--ink)}.method p{margin:10px 0}.method li{margin:6px 0;overflow-wrap:anywhere}
+.updated{font-size:.8rem;color:var(--muted);margin-top:30px}
+@media(max-width:700px){
+  :root{--axis:48px;--lead:35px}
+  .masthead,.conclusion{padding-left:20px;padding-right:20px}.masthead{padding-top:37px;padding-bottom:18px}
+  .masthead .range{font-size:.73rem;letter-spacing:.09em;margin-bottom:17px}h1{font-size:clamp(3.15rem,10.2vw,4.6rem);line-height:1.01}
+  .masthead .dek{font-size:1.05rem;margin-top:20px}.masthead .guidance{margin-top:22px;font-size:.79rem}
+  .entries{padding-right:15px}.js .milestone{right:15px;padding-right:4px}
+  .milestone h2{font-size:clamp(1.68rem,6.2vw,2.5rem);margin-bottom:10px;letter-spacing:-.045em}
+  .milestone .meta{margin-bottom:6px}.meta time{font-size:.8rem}
+  .milestone .lead{font-size:1rem;line-height:1.42}.milestone .note{font-size:.875rem;line-height:1.42}
+  .milestone .metric{gap:3px 9px;margin-bottom:8px}.metric strong{font-size:clamp(1.88rem,7vw,2.45rem)}.metric span{font-size:.83rem}
+  .exam{font-size:.85rem;gap:0 6px}.exam dt,.exam dd{padding:5px 0}.exam dd small{display:block}
+  .references{font-size:.77rem;gap:3px 9px;margin-top:9px}.axis-year{font-size:12px}.axis-quarter{font-size:10px}
+  .conclusion{padding-top:34px;padding-bottom:42px}.recap{grid-template-columns:60px 1fr;margin-bottom:28px}
+  .final-numbers{grid-template-columns:1fr;gap:23px}.final-numbers strong{font-size:clamp(2.6rem,13.8vw,3.6rem)}.conclusion .historical{font-size:1rem}
+}
+@media(max-width:359px){:root{--axis:40px;--lead:28px}.js .milestone{right:10px}.exam{font-size:.82rem}.milestone .lead{font-size:.96rem}}
+@media(prefers-reduced-motion:reduce){.js .milestone h2{transform:none}}
+@media print{body{background:white;font-size:11pt}.masthead{padding:0 0 18px}.guidance,.linework{display:none!important}.timeline{height:auto!important}.stage,.entries{height:auto!important;position:static!important;overflow:visible!important;margin:0!important;padding:0!important}.milestone{position:static!important;transform:none!important;margin:0 0 19px!important;break-inside:avoid;max-width:none}.milestone h2{transform:none!important;font-size:19pt;color:#242625!important}.conclusion{padding:15px 0}.final-numbers strong{font-size:26pt}.method{display:none}.updated{margin-top:8px}}
 </style>
 </head>
 <body>
-<header>
-  <p class="range">NOVEMBER 2022 — DECEMBER 2026</p>
-  <h1>Four years of AI and mathematics</h1>
-  <p class="intro">From struggling with school mathematics to new mathematical discoveries, historic conjectures and national security implications.</p>
-  <p class="instruction"><span aria-hidden="true"></span> Scroll through the dates. Each day occupies the same distance on the timeline.</p>
+<header class="masthead">
+  <p class="range">November 2022 — December 2026</p>
+  <h1>Four years of AI<br>and mathematics.</h1>
+  <p class="dek">From failing high-school calculus to tackling million-dollar mathematical problems and challenging the foundations of modern cryptography.</p>
+  <p class="guidance"><svg viewBox="0 0 15 23" fill="none" aria-hidden="true"><path d="M7.5 2v17m-5-5 5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll through four years. Every day has the same distance on the calendar axis.</p>
 </header>
 <main>
-<section id="timeline" class="timeline" aria-label="Chronological timeline">
-  <div id="stage" class="stage">
-    <svg id="linework" class="linework" aria-hidden="true">
-      <g id="ticks"></g><line id="axis" class="axis-main"/><line id="focusGuide" class="focus-guide"/>
-      <g id="connectors"></g><g id="dots"></g>
-    </svg>
-    <div class="cards" id="cards"></div>
+<section class="timeline" id="timeline" aria-label="Calendar-proportional timeline of AI achievements">
+  <div class="stage" id="stage">
+    <svg class="linework" id="linework" aria-hidden="true"><g id="ticks"></g><line id="axis" class="axis-main"/><line id="focusTick" class="focus-tick"/><g id="connectors"></g><g id="dots"></g></svg>
+    <div class="entries" id="entries">
+      <article class="milestone" data-date="2022-11-30">
+        <div class="meta"><time datetime="2022-11-30">Nov 30, 2022</time></div>
+        <h2>ChatGPT struggles with school mathematics</h2>
+        <p class="lead">OpenAI releases ChatGPT, based on GPT-3.5. Later tests show the model generation struggles with advanced high-school calculus.</p>
+        <dl class="exam">
+          <div><dt>Grade-school word problems (GSM8K)</dt><dd>57.1%</dd></div>
+          <div><dt>SAT Math</dt><dd>590/800 <small>70th percentile</small></dd></div>
+          <div><dt>AP Calculus BC</dt><dd>1/5 <small>Lowest score</small></dd></div>
+          <div><dt>AP Biology</dt><dd>4/5</dd></div>
+          <div><dt>GRE Quantitative</dt><dd>147/170 <small>25th percentile</small></dd></div>
+        </dl>
+        <p class="note">GPT-3.5 results were published retrospectively in March 2023.</p>
+        <div class="references"><a href="https://openai.com/index/chatgpt/" target="_blank" rel="noopener">ChatGPT launch</a><a href="https://cdn.openai.com/papers/gpt-4.pdf" target="_blank" rel="noopener">GPT-4 technical report</a></div>
+      </article>
+      <article class="milestone" data-date="2023-03-14">
+        <div class="meta"><time datetime="2023-03-14">Mar 14, 2023</time></div>
+        <h2>GPT-4 outperforms most university and graduate applicants</h2>
+        <p class="lead">Just three and a half months later, GPT-4 reaches a strong standard on simulated university and graduate school entrance examinations.</p>
+        <dl class="exam">
+          <div><dt>Grade-school word problems (GSM8K)</dt><dd>92.0%</dd></div>
+          <div><dt>SAT Math</dt><dd>700/800 <small>89th percentile</small></dd></div>
+          <div><dt>AP Calculus BC</dt><dd>4/5</dd></div>
+          <div><dt>AP Biology</dt><dd>5/5 <small>Highest score</small></dd></div>
+          <div><dt>GRE Quantitative</dt><dd>163/170 <small>80th percentile</small></dd></div>
+        </dl>
+        <div class="references"><a href="https://cdn.openai.com/papers/gpt-4.pdf" target="_blank" rel="noopener">GPT-4 technical report</a></div>
+      </article>
+      <article class="milestone" data-date="2024-07-25">
+        <div class="meta"><time datetime="2024-07-25">Jul 25, 2024</time></div>
+        <h2>International Mathematical Olympiad: silver</h2>
+        <div class="metric"><strong>28/42</strong><span>One point short of gold · tied 59th of 609</span></div>
+        <p class="lead">Google DeepMind’s AlphaProof and AlphaGeometry 2 reach silver-medal standard. The competition brings together elite pre-university mathematicians from 108 countries for nine hours to solve just six problems. Only 58 contestants scored higher.</p>
+        <p class="note">The AI used formally translated problems and longer computation than human contestants.</p>
+        <div class="references"><a href="https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/" target="_blank" rel="noopener">DeepMind</a><a href="https://www.imo-official.org/results/individual/year/2024/" target="_blank" rel="noopener">IMO standings</a></div>
+      </article>
+      <article class="milestone" data-date="2024-12-15" data-estimated="true">
+        <div class="meta"><time datetime="2024-12">December 2024 model</time></div>
+        <h2>Medical school admissions</h2>
+        <div class="metric"><strong>522/528</strong><span>99th percentile · MCAT</span></div>
+        <p class="lead">A December 2024 version of GPT-4 achieves a top-tier score on an official full-length MCAT practice examination, encompassing university-level biology, biochemistry, chemistry, physics and behavioural sciences.</p>
+        <p class="note">The study was published in 2025; the date represents the model version, not the publication or a known test date.</p>
+        <div class="references"><a href="https://www.ascspublications.org/product/evaluating-the-performance-of-large-language-models-on-the-mcat/" target="_blank" rel="noopener">MCAT study</a><a href="https://www.aamc.org/media/83291/download" target="_blank" rel="noopener">AAMC percentiles</a></div>
+      </article>
+      <article class="milestone" data-date="2025-07-19">
+        <div class="meta"><time datetime="2025-07-19">Jul 19–21, 2025</time></div>
+        <h2>International Mathematical Olympiad: gold</h2>
+        <div class="metric"><strong>35/42</strong><span>Tied 27th of 630 · only 26 scored higher</span></div>
+        <p class="lead">OpenAI and Google DeepMind independently reach gold-medal standard, producing complex mathematical proofs in natural language under contest time limits.</p>
+        <p class="note">Google’s score was officially graded by IMO coordinators. The systems did not compete for actual medals. Less than three years after ChatGPT’s release.</p>
+        <div class="references"><a href="https://threadreaderapp.com/thread/1946477742855532918.html" target="_blank" rel="noopener">OpenAI announcement</a><a href="https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/" target="_blank" rel="noopener">DeepMind</a><a href="https://www.imo-official.org/results/individual/year/2025/" target="_blank" rel="noopener">IMO standings</a></div>
+      </article>
+      <article class="milestone" data-date="2025-11-20">
+        <div class="meta"><time datetime="2025-11-20">Nov 20, 2025</time></div>
+        <h2>Original mathematical discovery</h2>
+        <p class="lead">GPT-5 supplies the missing insight that enables researchers to solve Erdős Problem No. 848, a number theory conjecture that had remained open for decades.</p>
+        <p class="note">AI contributes to new mathematics rather than merely solving examination questions.</p>
+        <div class="references"><a href="https://openai.com/index/accelerating-science-gpt-5/" target="_blank" rel="noopener">Research report</a></div>
+      </article>
+      <article class="milestone" data-date="2026-01-15" data-estimated="true">
+        <div class="meta"><time datetime="2026-01">January 2026</time></div>
+        <h2>AI takes on the Erdős problems</h2>
+        <div class="metric"><strong>1,178</strong><span>Documented problems · 478 solved by mid-January</span></div>
+        <p class="lead">AI contributes solutions to several questions posed by Paul Erdős. His extensive collection ranges from approachable puzzles to research problems that have challenged generations of mathematicians.</p>
+        <p class="note">Some AI-found solutions rediscovered existing work; difficulty and novelty vary by problem.</p>
+        <div class="references"><a href="https://terrytao.wordpress.com/wp-content/uploads/2026/01/ai-contributions-to-erdos-problems.pdf" target="_blank" rel="noopener">Terence Tao's survey</a><a href="https://cdn.openai.com/pdf/f4b4a5da-b2de-418d-9fcd-6b293e9dc157/oai_ai-as-a-scientific-collaborator_jan-2026.pdf" target="_blank" rel="noopener">Research report</a></div>
+      </article>
+      <article class="milestone" data-date="2026-05-20">
+        <div class="meta"><time datetime="2026-05-20">May 20, 2026</time></div>
+        <h2>Erdős’s unit distance conjecture overturned</h2>
+        <div class="metric"><strong>80 years</strong><span>Since the problem was posed</span></div>
+        <p class="lead">An OpenAI model disproves a central conjecture associated with one of the best-known problems in discrete geometry, first posed in 1946.</p>
+        <p class="note">The specific conjectured growth bound is overturned; the entire unit-distance problem remains open.</p>
+        <div class="references"><a href="https://openai.com/index/model-disproves-discrete-geometry-conjecture/" target="_blank" rel="noopener">Proof and mathematicians’ commentary</a></div>
+      </article>
+      <article class="milestone" data-date="2026-07-28">
+        <div class="meta"><time datetime="2026-07-28">Jul 28, 2026</time></div>
+        <h2>AI defeats a candidate for quantum-resistant cryptography</h2>
+        <div class="metric"><strong>67 millionfold</strong><span>Less estimated work against HAWK-256</span></div>
+        <p class="lead">Claude Mythos discovers and verifies a mathematical weakness in HAWK in 60 hours, after two years of expert review. The development team withdraws HAWK from the US cryptographic standardization process the following day.</p>
+        <p class="note">An experimental signature scheme, not a deployed standard. No production system was affected.</p>
+        <div class="references"><a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses" target="_blank" rel="noopener">Anthropic research</a><a href="https://www.nist.gov/news-events/news/2026/05/nine-candidates-advance-third-round-additional-digital-signatures-pqc" target="_blank" rel="noopener">NIST withdrawal notice</a></div>
+      </article>
+      <article class="milestone" data-date="2026-09-08">
+        <div class="meta"><time datetime="2026-09-08">Sep 8, 2026</time></div>
+        <h2>Navier–Stokes existence and smoothness</h2>
+        <div class="metric"><strong>US$1 million</strong><span>First Millennium Prize solution claim · ≈90 years unresolved</span></div>
+        <p class="lead">OpenAI publishes a proposed solution to a fundamental mathematical problem governing fluid motion, with implications for the study of turbulence.</p>
+        <p class="lead">In 2000, the Clay Mathematics Institute set seven US$1 million prizes for some of humanity’s hardest mathematical problems. Before 2026, only one had been officially solved: the Poincaré Conjecture, by Grigori Perelman in 2002–03.</p>
+        <p class="note">Formal acceptance and prize award remain pending.</p>
+        <div class="references"><a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener">OpenAI</a><a href="https://www.claymath.org/news/navier-stokes-announcement/" target="_blank" rel="noopener">Clay Mathematics Institute</a></div>
+      </article>
+      <article class="milestone" data-date="2026-09-19">
+        <div class="meta"><time datetime="2026-09-19">Sep 19, 2026</time></div>
+        <h2>AI-assisted world record in cryptography</h2>
+        <div class="metric"><strong>270 digits</strong><span>RSA-896 factored in 10 days</span></div>
+        <p class="lead">Anthropic researcher Stephen Weis, working with Claude, factors the largest publicly factored RSA challenge number at the time. The difficulty of factoring large numbers underpins RSA cryptography.</p>
+        <p class="note">An engineering achievement using an existing mathematical algorithm; it does not break modern RSA-2048.</p>
+        <div class="references"><a href="https://postquantum.com/security-pqc/rsa-896-factored-claude-gpus/" target="_blank" rel="noopener">Factoring record</a></div>
+      </article>
+      <article class="milestone" data-date="2026-11-20">
+        <div class="meta"><time datetime="2026-11-20">Nov 20, 2026</time></div>
+        <h2>The Riemann Hypothesis</h2>
+        <div class="metric"><strong>167 years</strong><span>Unresolved · US$1 million Millennium Prize</span></div>
+        <p class="lead">Mathematician Levent Alpöge, working with Claude, produces a computer-verified proof of arguably the most famous open problem in mathematics, concerning the distribution of prime numbers.</p>
+        <p class="note">Second Millennium Prize solution claim in 73 days. Clay acknowledges its historic significance; formal acceptance remains pending.</p>
+        <div class="references"><a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/" target="_blank" rel="noopener">Lean verification</a><a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay update</a></div>
+      </article>
+      <article class="milestone" data-date="2026-11-25">
+        <div class="meta"><time datetime="2026-11-25">Nov 25, 2026</time></div>
+        <h2>Warnings of undisclosed cryptographic breakthroughs</h2>
+        <p class="lead">Computer scientist Scott Aaronson reports credible indications that leading AI labs have made major, unpublished cryptographic discoveries.</p>
+        <p class="note">The algorithms affected and the practical severity are not yet known.</p>
+        <div class="references"><a href="https://scottaaronson.blog/?m=202611" target="_blank" rel="noopener">Aaronson’s commentary</a></div>
+      </article>
+      <article class="milestone" data-date="2026-11-30">
+        <div class="meta"><time datetime="2026-11-30">Nov 30, 2026</time></div>
+        <h2>Even post-quantum cryptography is challenged</h2>
+        <p class="lead">Anthropic releases four mathematical papers on problems underlying next-generation cryptography. They include “galactic algorithms”: theoretically faster methods with overhead so immense that they cannot practically attack today’s standardized keys.</p>
+        <p class="note">No deployed post-quantum standard is shown to be broken.</p>
+        <div class="references"><a href="https://github.com/anthropics/formal-math/blob/main/lattices/README.md" target="_blank" rel="noopener">Four papers and formalization</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-02">
+        <div class="meta"><time datetime="2026-12-02">Dec 2, 2026</time></div>
+        <h2>The NSA intervenes</h2>
+        <p class="lead">After confidential disclosures of AI-discovered cryptographic weaknesses, the US National Security Agency calls for the immediate acceleration of the transition to post-quantum cryptography across national security systems.</p>
+        <div class="references"><a href="https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener">NSA advisory</a><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/" target="_blank" rel="noopener">Joint federal statement</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-03">
+        <div class="meta"><time datetime="2026-12-03">Dec 3, 2026</time></div>
+        <h2>Google accelerates the retirement of P-256</h2>
+        <p class="lead">Chrome announces it will cease trusting certain certificate-authority keys using P-256 elliptic curve cryptography on March 15, 2027. Affected websites need replacement certificates to retain Chrome’s default trust.</p>
+        <p class="note">This applies to public certificate chains rooted in the Chrome Root Store, not all uses of P-256.</p>
+        <div class="references"><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener">Google Chrome announcement</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-05">
+        <div class="meta"><time datetime="2026-12-05">Dec 5, 2026</time></div>
+        <h2>Two AI labs confirm cryptographic discoveries</h2>
+        <div class="metric"><strong>2027</strong><span>Migration brought forward from several years away</span></div>
+        <p class="lead">In a joint statement, OpenAI and Anthropic confirm that they independently discovered previously unknown mathematical weaknesses in cryptography protecting the internet and privately disclosed them to the US government.</p>
+        <p class="note">The findings are unrelated to the November 30 lattice research, do not affect NIST’s post-quantum standards and do not pose an immediate public threat. The companies target migration in the first half of 2027, sooner for critical systems.</p>
+        <div class="references"><a href="https://www.anthropic.com/news/joint-statement-cryptography" target="_blank" rel="noopener">Joint statement</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-14">
+        <div class="meta"><time datetime="2026-12-14">Dec 14, 2026</time></div>
+        <h2>The Beal Conjecture</h2>
+        <div class="metric"><strong>33 years</strong><span>Unresolved · US$1 million Beal Prize</span></div>
+        <p class="lead">OpenAI publishes a proposed proof of a longstanding number theory conjecture formulated in 1993.</p>
+        <p class="note">The prize is administered by the American Mathematical Society, separate from the Millennium Prizes; not yet awarded.</p>
+        <div class="references"><a href="https://github.com/openai/math/tree/main/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026" target="_blank" rel="noopener">Proposed proof</a><a href="https://www.bealbankusa.com/who-we-are/our-founder/the-beal-conjecture/" target="_blank" rel="noopener">Prize details</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-15">
+        <div class="meta"><time datetime="2026-12-15">Dec 15, 2026</time></div>
+        <h2>A new approach to breaking elliptic curve cryptography</h2>
+        <p class="lead">Kaiyi Zhang, working with AI, proposes a fundamentally more efficient class of attacks on elliptic curve cryptography using conventional computers rather than quantum computers.</p>
+        <p class="note">Elliptic curves help protect internet communications, digital signatures and cryptocurrencies. The preprint (dated Dec 16, released Dec 15 UTC) does not establish a practical attack against deployed keys.</p>
+        <div class="references"><a href="https://hexagonmath.org/pdf/2612.02490v1" target="_blank" rel="noopener">Zhang preprint</a><a href="https://www.ft.com/content/aa0e90d2-8ab7-462c-8989-cec716f91d23" target="_blank" rel="noopener">Reporting</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-16">
+        <div class="meta"><time datetime="2026-12-16">Dec 16, 2026</time></div>
+        <h2>Cryptographic attack theory improves within 24 hours</h2>
+        <div class="metric"><strong>42.3%</strong><span>Reduction in a factor governing mathematical growth</span></div>
+        <p class="lead">A second preprint improves the proposed mathematical approach. A December 17 analysis cautions that neither claimed growth factor has been fully certified and no practical P-256 speedup has been established.</p>
+        <div class="illustration">
+          <div class="comparison"><span>108 million years</span><span aria-hidden="true">→</span><b>57 minutes</b></div>
+          <p class="note"><strong>Hypothetical example:</strong> a trillionfold reduction in a 128-bit-security-scale workload, assuming 10²³ cryptographic operations per second worldwide. This is an illustration of the stakes, not a measured or demonstrated attack.</p>
+        </div>
+        <div class="references"><a href="https://hexagonmath.org/pdf/2612.03048v1" target="_blank" rel="noopener">Kiltz preprint</a><a href="https://hexagonmath.org/pdf/2612.03686v1" target="_blank" rel="noopener">Dec 17 technical review</a><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf" target="_blank" rel="noopener">NIST security scale</a></div>
+      </article>
+      <article class="milestone" data-date="2026-12-19">
+        <div class="meta"><time datetime="2026-12-19">Dec 19, 2026</time></div>
+        <h2>Birch and Swinnerton-Dyer Conjecture</h2>
+        <div class="metric"><strong>≈60 years</strong><span>Unresolved · US$1 million Millennium Prize</span></div>
+        <p class="lead">OpenAI publishes an 896-page proposed proof, with computer-checkable mathematical code, of the rank conjecture specified in the original Millennium Prize problem. It concerns elliptic curves, also fundamental to modern cryptography.</p>
+        <p class="note">Third Millennium Prize solution claim within 102 days. The stronger refined formula remains open; prize acceptance is pending.</p>
+        <div class="references"><a href="https://github.com/openai/math/tree/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026" target="_blank" rel="noopener">Proposed proof</a><a href="https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf" target="_blank" rel="noopener">Original prize formulation</a><a href="https://thenextweb.com/news/openai-birch-swinnerton-dyer-rank-conjecture-proof" target="_blank" rel="noopener">Release coverage</a></div>
+      </article>
+    </div>
   </div>
 </section>
-<footer class="after">
-<section class="stakes" aria-label="Historical context">
-<article><h2>Why the Millennium Problems matter</h2><div class="numbers"><b>7 problems</b><span>·</span><b>US$1M each</b></div><p>In 2000, the Clay Mathematics Institute identified seven especially important unsolved problems. Only one has received official prize recognition: the Poincaré conjecture, solved by Grigori Perelman in 2002–03.</p><div class="milestones" aria-label="One officially solved problem, two announced proofs, one partial advance and three unsolved problems"><div class="solved" title="Poincaré"></div><div class="active" title="Navier–Stokes claimed solution"></div><div class="active" title="Riemann claimed proof"></div><div class="partial" title="Birch–Swinnerton-Dyer rank advance"></div><div title="Hodge"></div><div title="Yang–Mills"></div><div title="P versus NP"></div></div><div class="key"><span>● <span style="color:#297b6f">Prize recognized: 1</span></span><span>● <span style="color:#a1690b">Proof claims: 2</span></span><span>◐ Rank advance: 1</span><span>○ Others unsolved: 3</span></div><p><a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay Mathematics Institute update (Dec. 4, 2026)</a> · <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Prize rules</a></p></article>
-<article><h2>Why cryptography matters</h2><div class="numbers"><b>Dec. 2</b><span>2026 · NSA advisory</span></div><p>AI-discovered weaknesses in mathematical systems used to secure digital information prompted the NSA to accelerate the transition to post-quantum cryptography. P-256 and other 256-bit elliptic curves have been raised as possible targets, but no public practical break of P-256 has been established.</p><p><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/NSA-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener">NSA official announcement</a></p></article>
-</section>
-<details class="method"><summary>Sources, dates and interpretation</summary><p>Dates refer to public launches or announcements, not necessarily the date a result was obtained. The GPT-3.5 scores were measured retrospectively and published with GPT-4 in March 2023. The chart displays gaps between selected milestones, not a standardized benchmark or a proof that the rate of discovery follows an exponential law. These achievements involve different systems, methods, compute budgets and human contributions.</p><p>Formal verification is not identical to independent mathematical acceptance. Clay prize rules require eligible publication, at least two years after publication, and broad acceptance by mathematicians. The Birch–Swinnerton-Dyer result claims the rank equality, not the full refined formula. The Erdős result disproves the conjectured near-linear growth bound, not the entire unit-distance problem.</p><ol id="sources"></ol></details>
-<p class="footer-note">Timeline current as of December 21, 2026. Positions show the calendar dates; scrolling slows among clustered announcements to give their descriptions room.</p>
+<footer class="conclusion">
+  <h2>Four years of progress.</h2>
+  <dl class="recap">
+    <dt>2022</dt><dd>Fails AP Calculus.</dd>
+    <dt>2023</dt><dd>Outperforms most university and graduate school applicants on the SAT and GRE math benchmarks.</dd>
+    <dt>2024</dt><dd>IMO silver-level performance; 99th percentile on a medical school admission practice exam.</dd>
+    <dt>2025</dt><dd>IMO gold-level performance; contributes to original mathematical discoveries.</dd>
+    <dt>2026</dt><dd>Announces solutions to four million-dollar mathematical problems; cryptographic discoveries prompt national security intervention.</dd>
+  </dl>
+  <div class="final-numbers">
+    <div><strong>US$4 million</strong><span>In prizes associated with four proposed mathematical solutions</span></div>
+    <div><strong>3 of 7</strong><span>Millennium Prize problems with announced solutions</span></div>
+    <div><strong>102 days</strong><span>Between the first and third of those announcements</span></div>
+  </div>
+  <p class="historical">Before 2026, only one Millennium Prize problem had been officially solved in 26 years.</p>
+  <p class="qualification">Formal verification, a proposed proof and the mathematical community’s acceptance are distinct milestones. None of the four AI-related prizes above has been awarded.</p>
+  <details class="method">
+    <summary>About the dates, benchmarks and sources</summary>
+    <p>Each calendar day is drawn at the same scale within a given viewport. The speed at which the calendar moves adjusts to the number of nearby annotations, so that dense dates remain readable. Month-only entries use the 15th for positioning; multi-day announcements use their first day. The 2024 MCAT entry refers to the model version as reported retrospectively in a 2025 study.</p>
+    <p>Educational results are simulated tests, not qualifications awarded to AI. GPT-3.5 and GPT-4 used different prompting on GSM8K. IMO ranks are tied positions corresponding to the scores, not actual participation or medal awards. The selected milestones are not a systematic measurement of an exponential rate of advancement.</p>
+    <p>HAWK work reduction: 2⁶⁴ ÷ 2³⁸ = 2²⁶ ≈ 67 million. The December 16 coefficient comparison is (1 − 2/√12) × 100 ≈ 42.3%, not a measured reduction in P-256 security or attack time. The illustrative 108-million-year figure assumes 2¹²⁸ operations at an extremely generous 10²³ cryptographic operations per second; dividing the resulting time by 10¹² gives roughly 57 minutes. Actual worldwide cryptographic throughput is not known and floating-point operations are not equivalent to cryptographic operations. <a href="https://earthcompute.org/history" target="_blank" rel="noopener">Worldwide compute estimate</a> · <a href="https://hexagonmath.org/pdf/2612.03686v1" target="_blank" rel="noopener">Technical review</a>.</p>
+    <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
+    <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
+  </details>
+  <p class="updated">Updated December 23, 2026.</p>
 </footer>
 </main>
 <script>
-const C={school:'#2880a7',imo:'#6d7c91',research:'#007d8e',millennium:'#a76c10',crypto:'#a44330'};
-const technical='https://cdn.openai.com/papers/gpt-4.pdf';
-const clay='https://www.claymath.org/news/millennium-prize-problems-update/';
-const nsa='https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/NSA-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/';
-const milestones=[
-{date:'2022-11-30',name:'GPT-3.5 · school math',title:'Struggling with school mathematics',cat:'school',label:'Educational benchmarks',stats:[['1/5','AP Calculus BC (0–7th percentile)'],['57.1%','Grade-school word problems']],body:'The first publicly released ChatGPT generation could not reliably solve elementary mathematics. Its simulated advanced high-school calculus exam score was the lowest possible AP score.',context:'A score of 1 on AP Calculus BC demonstrates a substantial gap from college-level calculus proficiency.',status:'These GPT-3.5 scores were reported in the March 2023 GPT-4 technical report, retrospectively associated here with the generation launched in November 2022.',sources:[['GPT-4 Technical Report (Tables 1 & 2)',technical],['Introducing ChatGPT','https://openai.com/index/chatgpt/']]},
-{date:'2023-03-14',name:'GPT-4 · school math',title:'High-school and college-entry mathematics',cat:'school',label:'Educational benchmarks',stats:[['4/5','AP Calculus BC'],['92.0%','Grade-school word problems'],['700/800','SAT Math (text-only GPT-4)'],['43–59th','AP Calculus BC percentile']],body:'GPT-4 made a dramatic improvement on simulated exams. It achieved a strong AP Calculus BC score and could solve most grade-school word problems.',context:'AP Calculus BC is an advanced high-school course covering university-level introductory calculus. The jump from 1 to 4 on the same exam scale makes progress understandable.',status:'Different prompting was used on GSM8K for GPT-4 and GPT-3.5. These are tested model capabilities, not a general measure of all mathematical skill.',sources:[['GPT-4 Technical Report (Tables 1 & 2)',technical],['GPT-4 release','https://openai.com/index/gpt-4-research/']]},
-{date:'2024-07-25',name:'IMO · Silver',title:'Olympiad silver-medal standard',cat:'imo',label:'Elite problem-solving',stats:[['28/42','IMO points'],['4/6','Problems solved']],body:'Google DeepMind’s AlphaProof and AlphaGeometry 2 solved four of six International Mathematical Olympiad problems, earning the equivalent of a silver medal.',context:'Countries send their strongest pre-university mathematicians to the IMO. These problems require inventive, rigorous proofs, not simply numerical answers.',status:'The systems received formally translated problems and took up to three days on some problems, unlike the human contest’s time limits.',sources:[['Google DeepMind · July 25, 2024','https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/']]},
-{date:'2025-07-21',name:'IMO · Gold',title:'Olympiad gold-medal standard',cat:'imo',label:'Elite problem-solving',stats:[['35/42','IMO points'],['5/6','Problems solved']],body:'Gemini Deep Think reached gold-medal-level performance on the International Mathematical Olympiad. OpenAI also reported gold-level results in 2025.',context:'Only about 8% of contestants earn gold medals, and participants are already exceptional students selected by their countries. AI had reached a globally elite standard.',status:'Google’s solutions were officially graded by IMO coordinators; this was gold-medal-level performance, not participation as a human contestant.',sources:[['Google DeepMind · July 21, 2025','https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/']]},
-{date:'2026-05-20',name:'Erdős · Unit distances',title:'Erdős unit-distance conjecture',cat:'research',label:'Original mathematical discovery',stats:[['80 years','Since the 1946 problem'],['1946','First posed']],body:'An OpenAI model disproved a central conjecture about how many pairs of points can lie exactly one unit apart. It brought unexpected number-theory techniques to a geometry problem.',context:'For generations, mathematicians had studied this surprisingly simple question. AI was no longer just solving exercises with known answers; it was supplying a new result examined by outside mathematicians.',status:'The disproved conjecture concerns the growth rate of the maximum number of unit-distance pairs; the complete problem remains open.',sources:[['OpenAI · May 20, 2026','https://openai.com/index/model-disproves-discrete-geometry-conjecture/']]},
-{date:'2026-09-08',name:'Navier–Stokes',title:'Navier–Stokes existence and smoothness',cat:'millennium',label:'Millennium Prize Problem · proposed solution',stats:[['~90 years','Longstanding question'],['US$1M','Prize allocated to the problem'],['88 hours','Reported time to solution'],['~10,000','Concurrent AI agents involved']],body:'OpenAI released a proposed proof, with a formalization in Lean, that a three-dimensional fluid can develop a mathematical singularity even from smooth starting conditions.',context:'The equations describe how air and water flow, and are used in weather forecasting, aircraft design and blood-flow models. The question concerns the limits of our mathematical description of fluids.',status:'Clay recognized the importance of the announced claim but has not officially accepted the solution or awarded the prize. OpenAI says it does not intend to claim the prize.',sources:[['OpenAI · September 8, 2026','https://openai.com/index/navier-stokes-solution/'],['Clay Mathematics Institute update',clay]]},
-{date:'2026-11-20',name:'Riemann hypothesis',title:'The Riemann hypothesis',cat:'millennium',label:'Millennium Prize Problem · announced proof',stats:[['167 years','Since 1859'],['US$1M','Prize allocated to the problem']],body:'Mathematician Levent Alpöge, working with Claude, announced a formally verified proof of one of mathematics’ most famous open problems.',context:'The Riemann hypothesis is about the distribution of prime numbers, the building blocks of whole numbers. It has influenced generations of mathematical research and was already on Hilbert’s historic list of problems in 1900.',status:'Clay describes the announcement as historically significant but stresses the need for rigorous mathematical understanding and acceptance. The prize has not been awarded. A separate human-written proof was also announced that day.',sources:[['Clay Mathematics Institute update',clay],['Nature · November 20, 2026','https://www.nature.com/articles/d41586-026-03812-7']]},
-{date:'2026-12-02',name:'Cryptographic discoveries',title:'AI challenges modern cryptography',cat:'crypto',label:'Research and national security response',stats:[['Dec. 2','NSA advisory'],['P-256','Potentially affected curve (not confirmed)']],body:'Frontier AI companies privately disclosed mathematical discoveries affecting some cryptography already in use. Reports and expert interpretations point to possible weaknesses in 256-bit elliptic curves such as P-256 and Curve25519, potentially via conventional computation.',context:'Consequence: the NSA advised owners and operators of national security systems to accelerate the migration to post-quantum cryptography (PQC). The underlying mathematics helps protect digital signatures, private communications, banking, and government systems.',status:'The chart uses the date of the official NSA response, not the undisclosed discovery date. A practical, reproducible break of P-256 has not been publicly demonstrated; the full findings are not public.',sources:[['NSA official advisory · December 2, 2026',nsa],['WSJ · December 3, 2026','https://www.wsj.com/tech/ai/nsa-urges-immediate-cryptographic-upgrade-citing-ai-and-quantum-advances-da78cdfc']]},
-{date:'2026-12-19',name:'Birch–Swinnerton-Dyer',title:'Birch and Swinnerton-Dyer rank conjecture',cat:'millennium',label:'Millennium Prize Problem · partial advance',stats:[['~60 years','Since the early 1960s'],['US$1M','Prize for full problem']],body:'OpenAI released a proposed proof of the rank equality for every elliptic curve over the rational numbers, a central part of the Birch and Swinnerton-Dyer conjecture.',context:'This problem connects two very different ways of understanding elliptic curves, mathematical structures central to modern number theory and important in cryptography.',status:'A major claimed advance, not the full Millennium Prize solution: the refined leading-coefficient formula is unresolved in general. Independent scrutiny and broad mathematical acceptance remain pending.',sources:[['OpenAI preprint · December 19, 2026','https://github.com/openai/math/tree/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026'],['OpenAI mathematics release history','https://github.com/openai/math/blob/main/history.md']]}
-];
-const DAY=86400000; const ms=s=>Date.parse(s+'T00:00:00Z');const fmt=s=>new Date(ms(s)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}); milestones.forEach((m,i)=>{m.t=ms(m.date);m.gap=i?Math.round((m.t-milestones[i-1].t)/DAY):null});
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const svg=(name,attrs={},parent)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);if(parent)parent.appendChild(el);return el};
-const attributes=(el,attrs)=>{for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)};
-const start=milestones[0].t, end=milestones.at(-1).t;
-const cards=$('cards'), stage=$('stage'), timeline=$('timeline');
-const cardEls=milestones.map((m,i)=>{
- const article=document.createElement('article');article.className='milestone';article.dataset.index=i;article.style.setProperty('--c',C[m.cat]);article.setAttribute('aria-labelledby','heading-'+i);
- article.innerHTML='<div class="meta"><time datetime="'+m.date+'" class="date">'+fmt(m.date)+'</time>'+(m.gap===null?'':'<span class="gap">'+m.gap+' days after previous milestone</span>')+'</div><h2 id="heading-'+i+'">'+esc(m.title)+'</h2><div class="kind">'+esc(m.label)+'</div><div class="facts">'+m.stats.map(([v,l])=>'<div class="fact"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>').join('')+'</div><p>'+esc(m.body)+'</p><p class="meaning">'+esc(m.context)+'</p><p class="status"><strong>Status:</strong> '+esc(m.status)+'</p><div class="sources">'+m.sources.map(([l,u])=>'<a target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(l)+'</a>').join('')+'</div>';
- cards.appendChild(article);return article;
-});
-const lines=milestones.map(m=>svg('path',{class:'connector',stroke:C[m.cat]},$('connectors')));
-const dots=milestones.map(m=>svg('circle',{class:'dot',fill:C[m.cat],r:4.5},$('dots')));
-const tickDates=[{t:start,label:'2022',major:true}];
-for(let y=2023;y<=2026;y++)for(let q=0;q<4;q++){const t=Date.UTC(y,q*3,1);if(t<=end)tickDates.push({t,label:q===0?String(y):'',major:q===0})}
-const ticks=tickDates.map(t=>({t,line:svg('line',{class:'axis-tick'},$('ticks')),label:t.label?svg('text',{class:'axis-year'},$('ticks')):null}));
-for(const o of ticks)if(o.label)o.label.textContent=o.t.label;
-const unique=new Map();milestones.forEach(m=>m.sources.forEach(([l,u])=>unique.set(u,l)));$('sources').innerHTML=[...unique].map(([u,l])=>'<li><a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(l)+'</a></li>').join('');
-let layout=null,raf=0,lastClosest=-1;
-const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
-const lerp=(a,b,f)=>a+(b-a)*f;
-function stateAt(scroll,ls){
- const first=ls.scrolls[0],last=ls.scrolls.at(-1);
- if(scroll<first)return {k:0,f:0,time:ls.points[0]+scroll-first,centres:ls.solutions[0]};
- if(scroll>last)return {k:ls.scrolls.length-2,f:1,time:ls.points.at(-1)+scroll-last,centres:ls.solutions.at(-1)};
- let k=0;while(k<ls.scrolls.length-2&&scroll>ls.scrolls[k+1])k++;
- const f=clamp((scroll-ls.scrolls[k])/(ls.scrolls[k+1]-ls.scrolls[k]),0,1);
- return {k,f,time:lerp(ls.points[k],ls.points[k+1],f),centres:ls.solutions[k].map((y,i)=>lerp(y,ls.solutions[k+1][i],f))};
-}
-// An anchor-specific, order-preserving collision packing. Every solution keeps the
-// anchor at its true calendar point. Interpolating adjacent solutions preserves
-// all minimum gaps because the constraints are linear, yielding continuous motion.
-function measure(){
- const old=layout,previous=old?stateAt(clamp(-timeline.getBoundingClientRect().top,0,old.total),old):null;
- const oldTop=timeline.getBoundingClientRect().top,oldBottom=timeline.getBoundingClientRect().bottom,wasIn=old&&oldTop<0&&oldBottom>=old.h;
- const vh=window.innerHeight;document.documentElement.style.setProperty('--stage',vh+'px');
- const w=stage.clientWidth,h=stage.clientHeight, mobile=w<=700, scale=mobile?1.65:2.15;
- const rootStyle=getComputedStyle(stage),axis=parseFloat(rootStyle.getPropertyValue('--axis')),cardX=cardEls[0].offsetLeft;
- const heights=cardEls.map(el=>el.offsetHeight),gap=mobile?24:31,points=milestones.map(m=>(m.t-start)/DAY*scale);
- const separation=i=>(heights[i-1]+heights[i])/2+gap;
- const solutions=points.map((p,k)=>{
-   const c=points.slice();
-   for(let i=k-1;i>=0;i--)c[i]=Math.min(c[i],c[i+1]-separation(i+1));
-   for(let i=k+1;i<c.length;i++)c[i]=Math.max(c[i],c[i-1]+separation(i));
-   return c;
- });
- const head=Math.max(0,(heights[0]-h)/2+12),tail=Math.max(0,(heights.at(-1)-h)/2+12);
- const scrolls=[head];for(let i=1;i<points.length;i++)scrolls.push(scrolls[i-1]+Math.max(points[i]-points[i-1],separation(i)));
- const total=scrolls.at(-1)+tail;
- layout={w,h,scale,axis,cardX,heights,gap,points,solutions,scrolls,total};
- timeline.style.height=(total+h)+'px';
- if(wasIn&&previous){const target=lerp(scrolls[previous.k],scrolls[previous.k+1],previous.f);if(Math.abs(-oldTop-target)>2)window.scrollTo(0,window.scrollY+oldTop+target);}
- paint();
-}
-function paint(){
- if(!layout)return;const l=layout,scroll=clamp(-timeline.getBoundingClientRect().top,0,l.total),s=stateAt(scroll,l),center=l.h/2;
- const ys=l.points.map(p=>p-s.time+center),cs=s.centres.map(p=>p-s.time+center);
- const nearest=ys.reduce((best,y,i)=>Math.abs(y-center)<Math.abs(ys[best]-center)?i:best,0);
- // Keep actual point locations at a constant number of pixels per calendar day.
- // Only the scroll clock slows down in dense regions; the visual scale never changes.
- attributes($('axis'),{x1:l.axis,x2:l.axis,y1:ys[0],y2:ys.at(-1)});
- attributes($('focusGuide'),{x1:Math.max(0,l.axis-11),x2:l.axis+11,y1:center,y2:center});
- for(let i=0;i<cardEls.length;i++){
-  cardEls[i].style.transform='translateY('+(cs[i]-l.heights[i]/2).toFixed(3)+'px)';
-  const x0=l.axis,x1=l.axis+Math.min(19,(l.cardX-l.axis)*.22),x3=l.cardX,x2=x3-Math.min(14,(x3-x0)*.19);
-  attributes(lines[i],{d:'M '+x0+' '+ys[i]+' H '+x1+' L '+x2+' '+cs[i]+' H '+x3,opacity:i===nearest?1:.54,'stroke-width':i===nearest?1.8:1.25});
-  attributes(dots[i],{cx:x0,cy:ys[i],r:i===nearest?5.9:4});
- }
- for(const o of ticks){
-  const y=(o.t.t-start)/DAY*l.scale-s.time+center;
-  attributes(o.line,{x1:l.axis-(o.t.major?10:5),x2:l.axis,y1:y,y2:y});
-  if(o.label)attributes(o.label,{x:l.axis-13,y:y+4});
- }
- if(nearest!==lastClosest){cardEls.forEach((el,i)=>el.classList.toggle('closest',i===nearest));lastClosest=nearest;}
-}
-function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
-window.addEventListener('scroll',schedule,{passive:true});
-window.addEventListener('resize',measure,{passive:true});
-const ro=new ResizeObserver(()=>{measure()});cardEls.forEach(el=>ro.observe(el));
-cards.addEventListener('focusin',event=>{const a=event.target.closest('.milestone');if(!a||!layout)return;const current=a.getBoundingClientRect(),focus=event.target.getBoundingClientRect();if(focus.top<0||focus.bottom>window.innerHeight){const i=Number(a.dataset.index);window.scrollTo(0,window.scrollY+timeline.getBoundingClientRect().top+layout.scrolls[i]);}});
-measure();
+(() => {
+  'use strict';
+  const DAY=86400000, $=id=>document.getElementById(id);
+  const timeline=$('timeline'),stage=$('stage'),entries=$('entries'),el=[...entries.querySelectorAll('.milestone')];
+  const dates=el.map(a=>Date.parse(a.dataset.date+'T00:00:00Z'));
+  const first=dates[0],last=dates.at(-1);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+  const blend=(a,b,t)=>'rgb('+a.map((n,i)=>Math.round(mix(n,b[i],t))).join(',')+')';
+  const svg=(tag,parent,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);set(e,attrs);parent.append(e);return e};
+  function set(e,attrs){for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v))}
+  for(const id of ['ticks','connectors','dots'])$(id).replaceChildren();
+  const paths=el.map(()=>svg('path',$('connectors'),{class:'connector'}));
+  const dots=el.map((a)=>svg('circle',$('dots'),{class:'dot',fill:'#73786e'}));
+  const ticks=[];
+  for(let year=2023;year<=2026;year++)for(let month=0;month<12;month++){
+    const time=Date.UTC(year,month,1);if(time<=first||time>=last)continue;
+    const major=month===0,quarter=month%3===0;
+    const line=svg('line',$('ticks'),{class:'axis-tick'});
+    const label=major||quarter?svg('text',$('ticks'),{class:major?'axis-year':'axis-quarter'}):null;
+    if(label)label.textContent=major?String(year):['Jan','Apr','Jul','Oct'][month/3];
+    ticks.push({time,line,label,major,quarter});
+  }
+  // First year starts in November; label the starting endpoint.
+  const initial=svg('text',$('ticks'),{class:'axis-year'});initial.textContent='2022';
+  document.documentElement.classList.add('js');
+  let layout=null,raf=0,resizeRaf=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // All dates retain their exact calendar positions. For each anchor, solve the
+  // ordered non-overlap constraints outwards. Linear interpolation of two packed
+  // layouts remains collision-free and keeps scrolling continuous.
+  function pack(points,heights,gap){
+    const separation=i=>(heights[i-1]+heights[i])/2+gap;
+    const solutions=points.map((point,anchor)=>{
+      const c=points.slice();
+      for(let i=anchor-1;i>=0;i--)c[i]=Math.min(c[i],c[i+1]-separation(i+1));
+      for(let i=anchor+1;i<c.length;i++)c[i]=Math.max(c[i],c[i-1]+separation(i));
+      return c;
+    });
+    return {solutions,separation};
+  }
+  function stateAt(scroll,l){
+    const end=l.scrolls.at(-1);
+    if(scroll<=l.scrolls[0])return {k:0,f:0,clock:l.points[0]+scroll-l.scrolls[0],centres:l.solutions[0]};
+    if(scroll>=end)return {k:l.scrolls.length-2,f:1,clock:l.points.at(-1)+scroll-end,centres:l.solutions.at(-1)};
+    let k=0;while(k<l.scrolls.length-2&&scroll>l.scrolls[k+1])k++;
+    const f=(scroll-l.scrolls[k])/(l.scrolls[k+1]-l.scrolls[k]);
+    const centres=l.solutions[k].map((y,i)=>mix(y,l.solutions[k+1][i],f));
+    return {k,f,clock:mix(l.points[k],l.points[k+1],f),centres};
+  }
+  function measure(){
+    const previous=layout,box=timeline.getBoundingClientRect();
+    const scrollBefore=previous?clamp(-box.top,0,previous.total):0;
+    const before=previous?stateAt(scrollBefore,previous):null;
+    const wasSticky=previous&&box.top<=0&&box.bottom>=previous.h;
+    const w=stage.clientWidth,h=stage.clientHeight,small=w<=700;
+    if(w<1||h<1)return;
+    // Calendar scale is constant for all dates at a given viewport width.
+    const scale=small?1.55:2.15;
+    // CSS clamp() returns a string in custom props; use a measuring element's
+    // computed pixel box for both the axis and text column.
+    const probe=document.createElement('span');
+    probe.style.cssText='position:absolute;left:var(--axis);width:0;height:0;visibility:hidden';
+    stage.append(probe);const axisX=probe.offsetLeft;probe.remove();
+    const textX=el[0].offsetLeft;
+    const heights=el.map(a=>a.offsetHeight);
+    const gap=small?28:40,points=dates.map(d=>(d-first)/DAY*scale);
+    const {solutions,separation}=pack(points,heights,gap);
+    const head=Math.max(0,(heights[0]-h)/2+16),tail=Math.max(0,(heights.at(-1)-h)/2+16);
+    const scrolls=[head];
+    for(let i=1;i<points.length;i++)scrolls.push(scrolls[i-1]+Math.max(points[i]-points[i-1],separation(i)));
+    const total=scrolls.at(-1)+tail;
+    layout={w,h,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap};
+    timeline.style.height=(total+h)+'px';
+    if(wasSticky&&before){
+      let target=mix(scrolls[before.k],scrolls[before.k+1],before.f);
+      if(scrollBefore<previous.scrolls[0])target=clamp(scrolls[0]+scrollBefore-previous.scrolls[0],0,total);
+      if(scrollBefore>previous.scrolls.at(-1))target=clamp(scrolls.at(-1)+scrollBefore-previous.scrolls.at(-1),0,total);
+      if(Math.abs(target-scrollBefore)>2)window.scrollTo(0,window.scrollY+box.top+target);
+    }
+    paint();
+  }
+  function paint(){
+    if(!layout)return;
+    const l=layout,top=timeline.getBoundingClientRect().top,scroll=clamp(-top,0,l.total),s=stateAt(scroll,l);
+    // Bring the opening annotation into view as the reader leaves the title,
+    // then settle the focal line at the viewport midpoint before sticky travel.
+    const entryLift=Math.min(Math.max(0,top)*.33,160,Math.max(0,(l.h-l.heights[0])/2-24));
+    const centre=l.h/2-entryLift;
+    const ys=l.points.map(p=>p-s.clock+centre),cs=s.centres.map(p=>p-s.clock+centre);
+    const x=l.axis,endX=l.textX-10,lead=Math.max(0,endX-x);
+    set($('axis'),{x1:x,x2:x,y1:ys[0],y2:ys.at(-1)});
+    set($('focusTick'),{x1:x-6,x2:x+6,y1:centre,y2:centre,opacity:s.clock>=l.points[0]&&s.clock<=l.points.at(-1)?0.7:0});
+    // Emphasis follows the label's visual approach to centre, rather than
+    // choosing a discrete nearest date (which would flash in dense clusters).
+    for(let i=0;i<el.length;i++){
+      const p=ys[i],c=cs[i],distance=(c-centre)/(l.h*.29),emphasis=Math.exp(-distance*distance);
+      el[i].style.transform='translateY('+(c-l.heights[i]/2).toFixed(3)+'px)';
+      el[i].style.setProperty('--emphasis',emphasis.toFixed(4));
+      el[i].style.setProperty('--headline-scale',(1+(reduced.matches ? 0 : .028)*emphasis).toFixed(4));
+      const color=blend([141,145,136],[160,68,48],emphasis);
+      const bend=Math.min(lead*.24,13);
+      set(paths[i],{d:`M ${x} ${p} H ${x+bend} L ${endX-bend} ${c} H ${endX}`,stroke:color,'stroke-opacity':(.30+.62*emphasis).toFixed(3),'stroke-width':(0.75+.65*emphasis).toFixed(3)});
+      set(dots[i],{cx:x,cy:p,r:2.0+1.65*emphasis,fill:blend([114,119,110],[160,68,48],emphasis)});
+      // Keep off-screen annotations in the document; clipping is viewport only.
+    }
+    for(const t of ticks){
+      const y=(t.time-first)/DAY*l.scale-s.clock+centre;
+      set(t.line,{x1:x-(t.major?13:t.quarter?8:4),x2:x,y1:y,y2:y});
+      if(t.label)set(t.label,{x:x-16,y:y+4,opacity:t.major?1:.88});
+    }
+    set(initial,{x:x-16,y:ys[0]+4});
+  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+  function remeasure(){if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;measure()})}
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',remeasure,{passive:true});
+  if('ResizeObserver' in window){const ro=new ResizeObserver(remeasure);el.forEach(a=>ro.observe(a));}
+  entries.addEventListener('focusin',e=>{
+    const a=e.target.closest('.milestone');if(!a||!layout)return;
+    const b=e.target.getBoundingClientRect();
+    if(b.top<0||b.bottom>window.innerHeight){const i=el.indexOf(a);window.scrollTo(0,window.scrollY+timeline.getBoundingClientRect().top+layout.scrolls[i]);}
+  });
+  measure();
+})();
 </script>
 </body>
 </html>
