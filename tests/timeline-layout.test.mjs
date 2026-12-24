@@ -23,7 +23,7 @@ for(const scenario of [
   get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return scenario.heights[data.index]||0},
   getBoundingClientRect(){return {top:-scroll,bottom:-scroll+scenario.height+(testLayout?.total||0)}}});
  let testLayout;
- const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','densityLayer','densityEnvelope','eventTicks','focusDot'].map(id=>[id,make()]));
+ const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','densityLayer','densityEnvelope','focusDot','focusCore'].map(id=>[id,make()]));
  ids.entries.children=dates.map((date,index)=>make('article',{date,index}));
  ids.stage.clientWidth=scenario.width;ids.stage.clientHeight=scenario.height;
  const document={getElementById:id=>ids[id],createElement:make,createElementNS:(ns,tag)=>make(tag),documentElement:make()};
@@ -50,7 +50,7 @@ for(const scenario of [
  }
  const independent=day=>dates.reduce((sum,d)=>sum+Math.exp(-Math.pow((day-(Date.parse(d)-Date.parse(dates[0]))/86400000)/22,2)/2),0);
  for(const d of [0,22,300,...dates.slice(2,4).map(date=>(Date.parse(date)-Date.parse(dates[0]))/86400000),1000,1460])assert.ok(Math.abs(context.test.densityAt(d)-independent(d))<1e-10);
- assert.equal(ids.eventTicks.children.length,n);
+ assert.equal(ids.dots.children.length,n);
  if(l.small){
   assert.ok(l.halfWidth>=29,'mobile envelope has meaningful width');
   assert.ok(l.axis-l.halfWidth>=8 && l.axis+l.halfWidth<=l.textX-8);
@@ -63,7 +63,9 @@ for(const scenario of [
   const shift=Number(ids.densityLayer.attrs.transform.match(/translate\(0 (.+)\)/)[1]);
   for(let i=0;i<n;i++){
     assert.ok(Math.abs(dotY(i)-l.points[i]-shift)<.0001,'envelope and milestones share calendar translation');
-    assert.equal(Number(ids.eventTicks.children[i].attrs.y1),dotY(i));
+    assert.equal(ids.dots.children[i].tag,'circle');
+    assert.equal(Number(ids.dots.children[i].attrs.cx),l.axis);
+    assert.equal(Number(ids.dots.children[i].attrs.r),l.small?2.8:3.2);
     if(l.small&&Number(ids.entries.children[i].style['--emphasis'])>0){
       assert.ok(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<.751,'mobile emphasis only when aligned');
     }
@@ -86,6 +88,10 @@ for(const scenario of [
   setScroll(l.scrolls[i]);verify();assert.ok(Math.abs(dotY(i)-scenario.height/2)<.001);
   assert.ok(Math.abs(Number(ids.focusDot.attrs.cy)-dotY(i))<.001,'focused marker matches event');
   assert.equal(Number(ids.focusDot.attrs.opacity),1);
+  assert.equal(Number(ids.focusCore.attrs.cy),dotY(i));
+  assert.equal(Number(ids.focusCore.attrs.opacity),1);
+  assert.ok(Number(ids.focusCore.attrs.r)>Number(ids.dots.children[i].attrs.r));
+  assert.ok(Number(ids.focusDot.attrs.r)>2*Number(ids.dots.children[i].attrs.r));
   assert.ok(Math.abs(cardTop(i)+l.heights[i]/2-scenario.height/2)<.001,'anchor centered');
   const numbers=ids.connectors.children[i].getAttribute('d').match(/-?[\d.]+/g).map(Number);
   assert.ok(Math.abs(numbers[1]-numbers[4])<.001,'anchor connector horizontal');

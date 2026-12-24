@@ -57,9 +57,9 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .axis-year{font:750 14px var(--sans);letter-spacing:.025em;fill:#3d443e;text-anchor:end;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
 .axis-quarter{font:11px var(--sans);fill:#676d63;text-anchor:end;paint-order:stroke;stroke:var(--paper);stroke-width:2px;stroke-linejoin:round}
 .connector{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.event-tick{stroke:#8e452f;stroke-width:.95;stroke-linecap:butt;vector-effect:non-scaling-stroke}
-.dot{stroke:var(--paper);stroke-width:.4}
-.focus-dot{fill:none;stroke:var(--accent);stroke-width:1.8;vector-effect:non-scaling-stroke}
+.dot{fill:var(--accent);stroke:var(--paper);stroke-width:.55;vector-effect:non-scaling-stroke}
+.focus-dot{fill:var(--paper);stroke:var(--accent);stroke-width:1.8;vector-effect:non-scaling-stroke}
+.focus-core{fill:var(--accent)}
 .focus-tick{stroke:#a04430;stroke-width:1.1;opacity:.64}
 .conclusion{padding-top:54px;padding-bottom:70px;border-top:1px solid var(--line)}
 .conclusion h2{font:400 clamp(2.4rem,5.1vw,4.5rem)/1.05 var(--serif);letter-spacing:-.055em;margin-bottom:26px}
@@ -104,7 +104,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 <main>
 <section class="timeline" id="timeline" aria-label="Calendar-proportional timeline of AI achievements">
   <div class="stage" id="stage">
-    <svg class="linework" id="linework" aria-hidden="true"><g id="densityLayer"><path id="densityEnvelope" class="density-envelope"/></g><line id="axis" class="axis-main"/><g id="ticks"></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><g id="eventTicks"></g><g id="dots"></g><circle id="focusDot" class="focus-dot"/></svg>
+    <svg class="linework" id="linework" aria-hidden="true"><g id="densityLayer"><path id="densityEnvelope" class="density-envelope"/></g><line id="axis" class="axis-main"/><g id="ticks"></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><g id="dots"></g><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
     <div class="entries" id="entries">
       <article class="milestone" data-date="2022-11-30">
         <div class="meta"><time datetime="2022-11-30">Nov 30, 2022</time></div>
@@ -349,7 +349,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 24, 2026 · Version 3.9.</p>
+  <p class="updated">Updated December 24, 2026 · Version 3.10.</p>
 </footer>
 </main>
 <script>
@@ -375,10 +375,9 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   const blend=(a,b,t)=>'rgb('+a.map((n,i)=>Math.round(mix(n,b[i],t))).join(',')+')';
   const svg=(tag,parent,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);set(e,attrs);parent.append(e);return e};
   function set(e,attrs){for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v))}
-  for(const id of ['ticks','connectors','eventTicks','dots'])$(id).replaceChildren();
+  for(const id of ['ticks','connectors','dots'])$(id).replaceChildren();
   const paths=el.map(()=>svg('path',$('connectors'),{class:'connector'}));
-  const eventTicks=el.map(()=>svg('line',$('eventTicks'),{class:'event-tick'}));
-  const dots=el.map(()=>svg('circle',$('dots'),{class:'dot',fill:'#73786e'}));
+  const dots=el.map(()=>svg('circle',$('dots'),{class:'dot'}));
   const ticks=[];
   for(let year=2023;year<=2026;year++)for(let month=0;month<12;month++){
     const time=Date.UTC(year,month,1);if(time<=first||time>=last)continue;
@@ -480,15 +479,14 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
       const color=blend([141,145,136],[160,68,48],emphasis);
       const bend=Math.min(lead*.24,13);
       set(paths[i],{d:`M ${x} ${p} H ${x+bend} L ${endX-bend} ${c} H ${endX}`,stroke:color,'stroke-opacity':(.30+.62*emphasis).toFixed(3),'stroke-width':(0.75+.65*emphasis).toFixed(3)});
-      const nearestGap=Math.min(i?l.points[i]-l.points[i-1]:Infinity,i+1<el.length?l.points[i+1]-l.points[i]:Infinity);
-      const crowded=nearestGap<8,tickHalf=l.small?6.5:9;
-      set(eventTicks[i],{x1:x-tickHalf,x2:x+tickHalf,y1:p,y2:p,opacity:.90});
-      set(dots[i],{cx:x,cy:p,r:crowded?.55:2.35,fill:blend([114,119,110],[160,68,48],emphasis)});
+      set(dots[i],{cx:x,cy:p,r:l.small?2.8:3.2});
       const focusScore=emphasis*Math.exp(-(((p-centre)/(l.h*.38))**2));
       if(focusScore>focusWeight){focus=i;focusWeight=focusScore;}
       // Keep off-screen annotations in the document; clipping is viewport only.
     }
-    set($('focusDot'),{cx:x,cy:ys[focus],r:l.small?5.5:7,opacity:clamp((focusWeight-.08)/.65,0,1)});
+    const focusOpacity=clamp((focusWeight-.08)/.65,0,1);
+    set($('focusDot'),{cx:x,cy:ys[focus],r:l.small?7:8.5,opacity:focusOpacity});
+    set($('focusCore'),{cx:x,cy:ys[focus],r:l.small?4:5,opacity:focusOpacity});
     for(const t of ticks){
       const y=(t.time-first)/DAY*l.scale-s.clock+centre;
       set(t.line,{x1:x-(t.major?(l.small?7:14):t.quarter?9:4),x2:x,y1:y,y2:y,'stroke-width':t.major?1.9:t.quarter?1.3:1});
