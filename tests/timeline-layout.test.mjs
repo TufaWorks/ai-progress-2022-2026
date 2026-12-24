@@ -5,15 +5,16 @@ const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
 assert.equal((html.match(/<script>/g)||[]).length,1);
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel\s*=\s*["']stylesheet|<(?:img|iframe|audio|video)\b[^>]*\bsrc\s*=|@import\s|\bfetch\s*\(/i.test(html),'self-contained, no external runtime resources');
 const dates=[...html.matchAll(/<article class="milestone" data-date="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(dates.length,24);
+assert.equal(dates.length,26);
+assert.deepEqual(dates.slice(2,4),["2023-12-14","2024-01-17"]);
 assert.equal(dates.filter(d=>d==="2026-12-18").length,2);
 assert.equal(dates.at(-1),"2026-12-21");
 assert.deepEqual(dates,dates.slice().sort());
 const script=html.split('<script>')[1].split('</script>')[0].replace(/measure\(\);\s*\}\)\(\);\s*$/, 'measure(); globalThis.test={pack,stateAt,densityAt,samples,peak,get layout(){return layout},measure,paint};})();');
 for(const scenario of [
- {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
- {name:'phone',width:375,height:820,axis:48,left:83,heights:[490,530,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
- {name:'short phone',width:320,height:430,axis:40,left:68,heights:[620,650,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
+ {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,335,325,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
+ {name:'phone',width:375,height:820,axis:48,left:83,heights:[490,530,490,465,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
+ {name:'short phone',width:320,height:430,axis:40,left:68,heights:[620,650,650,610,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
 ]){
  let scroll=0;const listeners={},pending=[];
  const make=(tag='div',data={})=>({tag,data,children:[],attrs:{},style:{setProperty(k,v){this[k]=v}},dataset:data,classList:{add(){}},
@@ -48,7 +49,7 @@ for(const scenario of [
   assert.ok(Math.abs(nums[2*j+1]-context.test.samples[j].day*l.scale)<.001,'date-proportional density');
  }
  const independent=day=>dates.reduce((sum,d)=>sum+Math.exp(-Math.pow((day-(Date.parse(d)-Date.parse(dates[0]))/86400000)/22,2)/2),0);
- for(const d of [0,22,300,1000,1460])assert.ok(Math.abs(context.test.densityAt(d)-independent(d))<1e-10);
+ for(const d of [0,22,300,...dates.slice(2,4).map(date=>(Date.parse(date)-Date.parse(dates[0]))/86400000),1000,1460])assert.ok(Math.abs(context.test.densityAt(d)-independent(d))<1e-10);
  assert.equal(ids.eventTicks.children.length,n);
  const setScroll=y=>{scroll=y;window.scrollY=y;listeners.scroll();pending.splice(0).forEach(fn=>fn())};
  const dotY=i=>Number(ids.dots.children[i].getAttribute('cy'));
