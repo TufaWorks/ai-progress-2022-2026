@@ -5,13 +5,15 @@ const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
 assert.equal((html.match(/<script>/g)||[]).length,1);
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel\s*=\s*["']stylesheet|<(?:img|iframe|audio|video)\b[^>]*\bsrc\s*=|@import\s|\bfetch\s*\(/i.test(html),'self-contained, no external runtime resources');
 const dates=[...html.matchAll(/<article class="milestone" data-date="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(dates.length,21);
+assert.equal(dates.length,24);
+assert.equal(dates.filter(d=>d==="2026-12-18").length,2);
+assert.equal(dates.at(-1),"2026-12-21");
 assert.deepEqual(dates,dates.slice().sort());
 const script=html.split('<script>')[1].split('</script>')[0].replace(/measure\(\);\s*\}\)\(\);\s*$/, 'measure(); globalThis.test={pack,stateAt,densityAt,samples,peak,get layout(){return layout},measure,paint};})();');
 for(const scenario of [
- {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,350]},
- {name:'phone',width:375,height:820,axis:48,left:83,heights:[490,530,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,490]},
- {name:'short phone',width:320,height:430,axis:40,left:68,heights:[620,650,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,600]}
+ {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
+ {name:'phone',width:375,height:820,axis:48,left:83,heights:[490,530,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
+ {name:'short phone',width:320,height:430,axis:40,left:68,heights:[620,650,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
 ]){
  let scroll=0;const listeners={},pending=[];
  const make=(tag='div',data={})=>({tag,data,children:[],attrs:{},style:{setProperty(k,v){this[k]=v}},dataset:data,classList:{add(){}},
@@ -29,6 +31,11 @@ for(const scenario of [
  vm.runInContext(script,context);
  testLayout=context.test.layout;
  const l=testLayout,n=dates.length;
+ assert.equal(l.heights.length,n);
+ assert.ok(l.heights.every(h=>h>0));
+ const same=dates.indexOf("2026-12-18");
+ assert.equal(l.points[same],l.points[same+1],"same date uses exact same calendar point");
+ assert.ok(l.scrolls[same+1]>l.scrolls[same],"same-day annotations have distinct scroll anchors");
  const densityPath=ids.densityEnvelope.attrs.d;
  const nums=densityPath.match(/-?[\d.]+/g).map(Number);
  const count=context.test.samples.length;
@@ -69,6 +76,6 @@ for(const scenario of [
  for(let i=0;i<n-1;i++)for(const f of [.05,.15,.25,.5,.75,.85,.95]){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify()}
  setScroll(l.scrolls[15]);const path=ids.connectors.children[16].getAttribute('d');setScroll(l.scrolls[15]+25);assert.notEqual(ids.connectors.children[16].getAttribute('d'),path);
  setScroll(0);assert.ok(cardTop(0)>=-.01);setScroll(l.total);assert.ok(cardTop(n-1)+l.heights[n-1]<=scenario.height+.01);
- console.log(scenario.name+': '+n+' centered horizontal connectors, 140 intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
+ console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*7)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
 }
 console.log('All standalone source and layout checks passed.');
