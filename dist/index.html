@@ -266,20 +266,17 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
       <article class="milestone" data-date="2026-12-16">
         <div class="meta"><time datetime="2026-12-16">Dec 16, 2026</time></div>
         <h2>AI helps improve the proposed cryptographic attack within 24 hours</h2>
-        <div class="metric"><strong>42.3%</strong><span>Reduction in a factor governing mathematical growth</span></div>
-        <p class="lead">A second preprint improves the proposed mathematical approach. A December 17 analysis cautions that neither claimed growth factor has been fully certified and no practical P-256 speedup has been established.</p>
-        <div class="illustration">
-          <div class="comparison"><span>108 million years</span><span aria-hidden="true">→</span><b>57 minutes</b></div>
-          <p class="note"><strong>Hypothetical example:</strong> a trillionfold reduction in a 128-bit-security-scale workload, assuming 10²³ cryptographic operations per second worldwide. This is an illustration of the stakes, not a measured or demonstrated attack.</p>
-        </div>
-        <div class="references"><a href="https://hexagonmath.org/pdf/2612.03048v1" target="_blank" rel="noopener">Kiltz preprint</a><a href="https://hexagonmath.org/pdf/2612.03686v1" target="_blank" rel="noopener">Dec 17 technical review</a><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf" target="_blank" rel="noopener">NIST security scale</a></div>
+        <div class="metric"><strong>42.3%</strong><span>Reduction in the proposed attack’s theoretical growth coefficient</span></div>
+        <p class="lead">Within a day, Eike Kiltz proposed a refinement that reduces the coefficient governing the growth of the attack’s theoretical computational cost from about 3.46 to 2.</p>
+        <p class="note">A subsequent technical review cautions that neither claimed coefficient has been fully certified. This is not a 42.3% reduction in attack time; no practical P-256 speedup has been established.</p>
+        <div class="references"><a href="https://hexagonmath.org/pdf/2612.03048v1" target="_blank" rel="noopener">Kiltz preprint</a><a href="https://hexagonmath.org/pdf/2612.03686v1" target="_blank" rel="noopener">Technical review</a><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-186.pdf" target="_blank" rel="noopener">NIST security scale</a></div>
       </article>
       <article class="milestone" data-date="2026-12-18">
         <div class="meta"><time datetime="2026-12-18">Dec 18, 2026</time></div>
-        <h2>AI produces eight new mathematical results</h2>
-        <div class="metric"><strong>8 results</strong><span>Announced together · 34-year factoring proof barrier overcome</span></div>
-        <p class="lead">Google Research reports eight research milestones from its Gemini-powered Cogentic system and collaborators. These include a new provable bound for integer factorization, closing a gap that stood since 1992, and the largest improvement in approximate Nash equilibrium algorithms in nearly 20 years.</p>
-        <p class="note">The results span several months; Google reports expert verification or formal machine checking. The factoring result is theoretical and slower than existing practical methods.</p>
+        <h2>AI overcomes a 34-year theoretical barrier in integer factorization</h2>
+        <div class="metric"><strong>34 years</strong><span>Since the previous provable running-time bound</span></div>
+        <p class="lead">Google Research’s Gemini-powered Cogentic system and collaborators establish a new provable running-time bound for factoring large integers, improving a theoretical limit that had stood since 1992. The difficulty of factoring large integers underpins RSA cryptography.</p>
+        <p class="note">The algorithm is slower than existing factoring methods in practice and does not break RSA. Google announced seven other research results alongside it, including the largest improvement in approximate Nash equilibrium algorithms in nearly 20 years. The work spans several months; Google reports expert verification or formal machine checking.</p>
         <div class="references"><a href="https://research.google/blog/mathematical-proof-discovery-with-gemini/" target="_blank" rel="noopener">Google Research</a></div>
       </article>
       <article class="milestone" data-date="2026-12-18">
@@ -328,11 +325,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <summary>About the dates, benchmarks and sources</summary>
     <p>Each calendar day is drawn at the same scale within a given viewport. The speed at which the calendar moves adjusts to the number of nearby annotations, so that dense dates remain readable. Multiple milestones on one date share a calendar position but retain separate annotations and count individually in the density estimate. Month-only entries use the 15th for positioning; multi-day announcements use their first day. The 2024 MCAT entry refers to the model version as reported retrospectively in a 2025 study.</p>
     <p>Educational results are simulated tests, not qualifications awarded to AI. GPT-3.5 and GPT-4 used different prompting on GSM8K. IMO ranks are tied positions corresponding to the scores, not actual participation or medal awards. The shaded calendar envelope is a Gaussian kernel density estimate of these selected milestone dates, using a 22-day bandwidth and a single global width scale. The smoothing tails extend slightly beyond the first and last milestone; they do not represent additional events. The selected milestones are not a systematic measurement of an exponential rate of advancement.</p>
-    <p>HAWK work reduction: 2⁶⁴ ÷ 2³⁸ = 2²⁶ ≈ 67 million. The December 16 coefficient comparison is (1 − 2/√12) × 100 ≈ 42.3%, not a measured reduction in P-256 security or attack time. The illustrative 108-million-year figure assumes 2¹²⁸ operations at an extremely generous 10²³ cryptographic operations per second; dividing the resulting time by 10¹² gives roughly 57 minutes. Actual worldwide cryptographic throughput is not known and floating-point operations are not equivalent to cryptographic operations. <a href="https://earthcompute.org/history" target="_blank" rel="noopener">Worldwide compute estimate</a> · <a href="https://hexagonmath.org/pdf/2612.03686v1" target="_blank" rel="noopener">Technical review</a>.</p>
+    <p>HAWK work reduction: 2⁶⁴ ÷ 2³⁸ = 2²⁶ ≈ 67 million. The December 16 coefficient comparison is (1 − 2/√12) × 100 ≈ 42.3%, not a measured reduction in P-256 security or attack time. <a href="https://hexagonmath.org/pdf/2612.03686v1" target="_blank" rel="noopener">Technical review</a>.</p>
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 23, 2026 · Version 3.5.</p>
+  <p class="updated">Updated December 23, 2026 · Version 3.6.</p>
 </footer>
 </main>
 <script>
