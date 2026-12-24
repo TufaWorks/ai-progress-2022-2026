@@ -75,7 +75,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .method{font-size:.875rem;line-height:1.55;color:var(--secondary);margin-top:34px;max-width:840px}.method summary{cursor:pointer;font-weight:650;color:var(--ink)}.method p{margin:10px 0}.method li{margin:6px 0;overflow-wrap:anywhere}
 .updated{font-size:.8rem;color:var(--muted);margin-top:30px}
 @media(max-width:700px){
-  :root{--axis:48px;--lead:35px}
+  :root{--axis:54px;--lead:43px}
   .masthead,.conclusion{padding-left:20px;padding-right:20px}.masthead{padding-top:37px;padding-bottom:18px}
   .masthead .range{font-size:.73rem;letter-spacing:.09em;margin-bottom:17px}h1{font-size:clamp(3.15rem,10.2vw,4.6rem);line-height:1.01}
   .masthead .dek{font-size:1.05rem;margin-top:20px}.masthead .guidance{margin-top:22px;font-size:.79rem}
@@ -85,11 +85,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   .milestone .lead{font-size:1rem;line-height:1.42}.milestone .note{font-size:.875rem;line-height:1.42}
   .milestone .metric{gap:3px 9px;margin-bottom:8px}.metric strong{font-size:clamp(1.88rem,7vw,2.45rem)}.metric span{font-size:.83rem}
   .exam{font-size:.85rem;gap:0 6px}.exam dt,.exam dd{padding:5px 0}.exam dd small{display:block}
-  .references{font-size:.77rem;gap:3px 9px;margin-top:9px}.axis-year{font-size:12px}.axis-quarter{font-size:10px}
+  .references{font-size:.77rem;gap:3px 9px;margin-top:9px}.axis-year{font-size:12px;text-anchor:start}.axis-quarter{font-size:10px}.density-envelope{fill-opacity:.28;stroke-opacity:.78;stroke-width:1.1}
   .conclusion{padding-top:34px;padding-bottom:42px}.recap{grid-template-columns:60px 1fr;margin-bottom:28px}
   .final-numbers{grid-template-columns:1fr;gap:23px}.final-numbers strong{font-size:clamp(2.6rem,13.8vw,3.6rem)}.conclusion .historical{font-size:1rem}
 }
-@media(max-width:359px){:root{--axis:40px;--lead:28px}.js .milestone{right:10px}.exam{font-size:.82rem}.milestone .lead{font-size:.96rem}}
+@media(max-width:359px){:root{--axis:48px;--lead:37px}.js .milestone{right:10px}.exam{font-size:.82rem}.milestone .lead{font-size:.96rem}}
 @media(prefers-reduced-motion:reduce){.js .milestone h2{transform:none}}
 @media print{body{background:white;font-size:11pt}.masthead{padding:0 0 18px}.guidance,.linework{display:none!important}.timeline{height:auto!important}.stage,.entries{height:auto!important;position:static!important;overflow:visible!important;margin:0!important;padding:0!important}.milestone{position:static!important;transform:none!important;margin:0 0 19px!important;break-inside:avoid;max-width:none}.milestone h2{transform:none!important;font-size:19pt;color:#242625!important}.conclusion{padding:15px 0}.final-numbers strong{font-size:26pt}.method{display:none}.updated{margin-top:8px}}
 </style>
@@ -345,7 +345,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 23, 2026 · Version 3.7.</p>
+  <p class="updated">Updated December 23, 2026 · Version 3.8.</p>
 </footer>
 </main>
 <script>
@@ -408,7 +408,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     if(scroll>=end)return {k:l.scrolls.length-2,f:1,clock:l.points.at(-1)+scroll-end,centres:l.solutions.at(-1)};
     let k=0;while(k<l.scrolls.length-2&&scroll>l.scrolls[k+1])k++;
     const f=(scroll-l.scrolls[k])/(l.scrolls[k+1]-l.scrolls[k]);
-    const centres=l.solutions[k].map((y,i)=>mix(y,l.solutions[k+1][i],f));
+    // In compressed mobile intervals, keep each anchor aligned briefly before
+    // smoothly passing to the next packed layout. Calendar motion stays linear.
+    const compressed=l.small&&l.points[k+1]-l.points[k]<l.scrolls[k+1]-l.scrolls[k]-1;
+    const t=compressed?clamp((f-.12)/.76,0,1):f;
+    const centres=l.solutions[k].map((y,i)=>mix(y,l.solutions[k+1][i],t));
     return {k,f,clock:mix(l.points[k],l.points[k+1],f),centres};
   }
   function measure(){
@@ -433,7 +437,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const scrolls=[head];
     for(let i=1;i<points.length;i++)scrolls.push(scrolls[i-1]+Math.max(points[i]-points[i-1],separation(i)));
     const total=scrolls.at(-1)+tail;
-    const halfWidth=small?Math.min(22,axisX-8,textX-axisX-12):Math.min(49,axisX-12,textX-axisX-16);
+    const halfWidth=small?Math.min(35,axisX-8,textX-axisX-8):Math.min(49,axisX-12,textX-axisX-16);
     set($('densityEnvelope'),{d:envelopePath(axisX,scale,halfWidth)});
     layout={w,h,small,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap,halfWidth};
     timeline.style.height=(total+h)+'px';
@@ -461,7 +465,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     // choosing a discrete nearest date (which would flash in dense clusters).
     let focus=0,focusWeight=-1;
     for(let i=0;i<el.length;i++){
-      const p=ys[i],c=cs[i],distance=(c-centre)/(l.h*.29),emphasis=Math.exp(-distance*distance);
+      const p=ys[i],c=cs[i],distance=(c-centre)/(l.h*.29);
+      // On phones, a connector cannot claim focus when its date and card differ.
+      // Fade during the handoff rather than snapping or moving calendar dates.
+      const aligned=l.small?clamp(1-Math.abs(p-c)/.75,0,1):1;
+      const emphasis=Math.exp(-distance*distance)*aligned;
       el[i].style.transform='translateY('+(c-l.heights[i]/2).toFixed(3)+'px)';
       el[i].style.setProperty('--emphasis',emphasis.toFixed(4));
       el[i].style.setProperty('--headline-scale',(1+(reduced.matches ? 0 : .028)*emphasis).toFixed(4));
@@ -479,16 +487,17 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     set($('focusDot'),{cx:x,cy:ys[focus],r:l.small?5.5:7,opacity:clamp((focusWeight-.08)/.65,0,1)});
     for(const t of ticks){
       const y=(t.time-first)/DAY*l.scale-s.clock+centre;
-      set(t.line,{x1:x-(t.major?14:t.quarter?9:4),x2:x,y1:y,y2:y,'stroke-width':t.major?1.9:t.quarter?1.3:1});
-      if(t.label)set(t.label,{x:x-16,y:y+4,opacity:t.major?1:.88});
+      set(t.line,{x1:x-(t.major?(l.small?7:14):t.quarter?9:4),x2:x,y1:y,y2:y,'stroke-width':t.major?1.9:t.quarter?1.3:1});
+      if(t.label)set(t.label,{x:l.small?(t.major?5:x-12):x-16,y:y+4,opacity:t.major?1:.88});
     }
-    set(initial,{x:x-16,y:ys[0]+4});
+    set(initial,{x:l.small?5:x-16,y:ys[0]+4});
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
   function remeasure(){if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;measure()})}
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',remeasure,{passive:true});
-  if('ResizeObserver' in window){const ro=new ResizeObserver(remeasure);el.forEach(a=>ro.observe(a));}
+  if('ResizeObserver' in window){const ro=new ResizeObserver(remeasure);el.forEach(a=>ro.observe(a));ro.observe(stage);}
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',remeasure,{passive:true});
   entries.addEventListener('focusin',e=>{
     const a=e.target.closest('.milestone');if(!a||!layout)return;
     const b=e.target.getBoundingClientRect();

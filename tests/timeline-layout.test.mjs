@@ -13,8 +13,8 @@ assert.deepEqual(dates,dates.slice().sort());
 const script=html.split('<script>')[1].split('</script>')[0].replace(/measure\(\);\s*\}\)\(\);\s*$/, 'measure(); globalThis.test={pack,stateAt,densityAt,samples,peak,get layout(){return layout},measure,paint};})();');
 for(const scenario of [
  {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,335,325,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
- {name:'phone',width:375,height:820,axis:48,left:83,heights:[490,530,490,465,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
- {name:'short phone',width:320,height:430,axis:40,left:68,heights:[620,650,650,610,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
+ {name:'phone',width:375,height:820,axis:54,left:97,heights:[490,530,490,465,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
+ {name:'short phone',width:320,height:430,axis:48,left:85,heights:[620,650,650,610,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
 ]){
  let scroll=0;const listeners={},pending=[];
  const make=(tag='div',data={})=>({tag,data,children:[],attrs:{},style:{setProperty(k,v){this[k]=v}},dataset:data,classList:{add(){}},
@@ -51,6 +51,10 @@ for(const scenario of [
  const independent=day=>dates.reduce((sum,d)=>sum+Math.exp(-Math.pow((day-(Date.parse(d)-Date.parse(dates[0]))/86400000)/22,2)/2),0);
  for(const d of [0,22,300,...dates.slice(2,4).map(date=>(Date.parse(date)-Date.parse(dates[0]))/86400000),1000,1460])assert.ok(Math.abs(context.test.densityAt(d)-independent(d))<1e-10);
  assert.equal(ids.eventTicks.children.length,n);
+ if(l.small){
+  assert.ok(l.halfWidth>=29,'mobile envelope has meaningful width');
+  assert.ok(l.axis-l.halfWidth>=8 && l.axis+l.halfWidth<=l.textX-8);
+ }
  const setScroll=y=>{scroll=y;window.scrollY=y;listeners.scroll();pending.splice(0).forEach(fn=>fn())};
  const dotY=i=>Number(ids.dots.children[i].getAttribute('cy'));
  const cardTop=i=>Number(ids.entries.children[i].style.transform.match(/\((-?[\d.]+)px\)/)[1]);
@@ -60,6 +64,18 @@ for(const scenario of [
   for(let i=0;i<n;i++){
     assert.ok(Math.abs(dotY(i)-l.points[i]-shift)<.0001,'envelope and milestones share calendar translation');
     assert.equal(Number(ids.eventTicks.children[i].attrs.y1),dotY(i));
+    if(l.small&&Number(ids.entries.children[i].style['--emphasis'])>0){
+      assert.ok(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<.751,'mobile emphasis only when aligned');
+    }
+  }
+  if(l.small){
+   for(const label of ids.ticks.children.filter(e=>e.tag==='text'&&e.attrs.class==='axis-year')){
+    assert.equal(Number(label.attrs.x),5,'year has left margin');
+    assert.ok(Number(label.attrs.x)+36<=l.axis-7,'year fits before tick (conservative four-digit width)');
+   }
+   if(Number(ids.focusDot.attrs.opacity)>0){
+    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.001&&Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<.751),'focused marker has horizontal connector');
+   }
   }
   for(let i=1;i<n;i++){
    assert.ok(Math.abs(dotY(i)-dotY(i-1)-(l.points[i]-l.points[i-1]))<.0001,'calendar points fixed');
@@ -74,9 +90,9 @@ for(const scenario of [
   const numbers=ids.connectors.children[i].getAttribute('d').match(/-?[\d.]+/g).map(Number);
   assert.ok(Math.abs(numbers[1]-numbers[4])<.001,'anchor connector horizontal');
  }
- for(let i=0;i<n-1;i++)for(const f of [.05,.15,.25,.5,.75,.85,.95]){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify()}
- setScroll(l.scrolls[15]);const path=ids.connectors.children[16].getAttribute('d');setScroll(l.scrolls[15]+25);assert.notEqual(ids.connectors.children[16].getAttribute('d'),path);
+ for(let i=0;i<n-1;i++)for(const f of Array.from({length:99},(_,j)=>(j+1)/100)){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify()}
+ setScroll(l.scrolls[15]);const path=ids.connectors.children[16].getAttribute('d');setScroll(l.scrolls[15]+(l.scrolls[16]-l.scrolls[15])*.5);assert.notEqual(ids.connectors.children[16].getAttribute('d'),path);
  setScroll(0);assert.ok(cardTop(0)>=-.01);setScroll(l.total);assert.ok(cardTop(n-1)+l.heights[n-1]<=scenario.height+.01);
- console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*7)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
+ console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*99)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
 }
 console.log('All standalone source and layout checks passed.');
