@@ -6,6 +6,9 @@ assert.equal((html.match(/<script>/g)||[]).length,1);
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel\s*=\s*["']stylesheet|<(?:img|iframe|audio|video)\b[^>]*\bsrc\s*=|@import\s|\bfetch\s*\(/i.test(html),'self-contained, no external runtime resources');
 const dates=[...html.matchAll(/<article class="milestone" data-date="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(dates.length,27);
+assert.ok(html.indexOf('Four years of progress in 27 milestones.')<html.indexOf('id="timeline"'));
+assert.ok(html.includes('four separate mathematical problems, each carrying a US$1 million prize'));
+assert.ok(html.indexOf('id="timeline"')<html.indexOf('<details class="method">'));
 assert.equal(dates.filter(d=>d.startsWith("2026")).length,18);
 assert.equal(dates.filter(d=>d.startsWith("2026-12")).length,10);
 assert.ok(!html.includes("FunSearch"));
@@ -27,7 +30,7 @@ for(const scenario of [
   get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return this.tag==='span'&&this.style.cssText?.includes('100svh')?scenario.height:scenario.heights[data.index]||0},
   getBoundingClientRect(){return {top:-scroll,bottom:-scroll+scenario.height+(testLayout?.total||0)}}});
  let testLayout;
- const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore','secondaryDot','secondaryCore'].map(id=>[id,make()]));
+ const ids=Object.fromEntries(['stage','timeline','entries','ticks','yearLabels','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore','secondaryDot','secondaryCore'].map(id=>[id,make()]));
  ids.entries.children=dates.map((date,index)=>make('article',{date,index}));
  ids.stage.clientWidth=scenario.width;ids.stage.clientHeight=scenario.height;
  const document={getElementById:id=>ids[id],createElement:make,createElementNS:(ns,tag)=>make(tag),querySelector:()=>null,documentElement:make()};
@@ -73,6 +76,19 @@ for(const scenario of [
  function verify(){
   assert.equal(ids.densityEnvelope.attrs.d,densityPath,'density unchanged during scrolling');
   const shift=shiftY();
+  const yearDates=[dates[0],...['2023','2024','2025','2026'].map(y=>y+'-01-01')];
+  const yearYs=yearDates.map(d=>(Date.parse(d)-Date.parse(dates[0]))/86400000*l.scale+shift+4);
+  const yr=ids.yearLabels.children;
+  assert.equal(yr.length,5);
+  // DOM order is 2023–26, then the initial 2022 label.
+  const ordered=[yr.at(-1),...yr.slice(0,-1)];
+  for(let i=0;i<ordered.length;i++){
+    const expected=Math.min(Math.max(yearYs[i],17),(yearYs[i+1]??Infinity)-20);
+    assert.ok(Math.abs(Number(ordered[i].attrs.y)-expected)<.0021,'sticky year preserves natural boundary and push-off');
+    assert.equal(ordered[i].attrs.visibility,expected < -4 || expected > l.h+16?'hidden':'visible');
+    if(i>0)assert.ok(Number(ordered[i].attrs.y)-Number(ordered[i-1].attrs.y)>=19.999,'year labels cannot overlap');
+  }
+
   for(let i=0;i<n;i++){
     assert.ok(Math.abs(dotY(i)-l.points[i]-shift)<.0001,'envelope and milestones share calendar translation');
     assert.equal(ids.dots.children[i].tag,'circle');
@@ -96,7 +112,7 @@ for(const scenario of [
    assert.ok(Math.abs(Number(ids.connectors.children[i].attrs['stroke-width'])-(.75+.65*e))<.002,'connector emphasis follows ring');
   }
   if(l.small){
-   for(const label of ids.ticks.children.filter(e=>e.tag==='text'&&e.attrs.class==='axis-year')){
+   for(const label of ids.yearLabels.children.filter(e=>e.tag==='text'&&e.attrs.class==='axis-year')){
     assert.equal(Number(label.attrs.x),5,'year has left margin');
     assert.ok(Number(label.attrs.x)+36<=l.axis-7,'year fits before tick (conservative four-digit width)');
    }

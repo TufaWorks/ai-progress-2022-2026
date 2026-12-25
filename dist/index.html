@@ -63,7 +63,8 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .focus-core{fill:var(--accent)}
 .focus-tick{stroke:#a04430;stroke-width:1.1;opacity:.64}
 .conclusion{padding-top:54px;padding-bottom:70px;border-top:1px solid var(--line)}
-.conclusion h2{font:400 clamp(2.4rem,5.1vw,4.5rem)/1.05 var(--serif);letter-spacing:-.055em;margin-bottom:26px}
+.overview{margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.overview h2{font:400 clamp(2.4rem,5.1vw,4.5rem)/1.05 var(--serif);letter-spacing:-.055em;margin-bottom:26px}
 .recap{display:grid;grid-template-columns:82px 1fr;gap:0;margin-bottom:40px;max-width:800px}
 .recap dt,.recap dd{border-top:1px solid var(--line);margin:0;padding:13px 0;font-size:1rem;line-height:1.45}
 .recap dt{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
@@ -71,8 +72,8 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .final-numbers{display:grid;grid-template-columns:1.6fr .8fr 1fr;gap:24px;max-width:900px;border-block:1px solid var(--line);padding:25px 0;margin-bottom:15px}
 .final-numbers strong{font:400 clamp(2.3rem,4.5vw,4.1rem)/1 var(--serif);letter-spacing:-.065em;color:var(--accent);white-space:nowrap}
 .final-numbers span{display:block;font-size:.9rem;line-height:1.4;color:var(--secondary);margin-top:8px}
-.conclusion .historical{font-size:1rem;max-width:690px;margin-top:22px}
-.conclusion .qualification{font-size:.875rem;color:var(--secondary);max-width:76ch;margin-top:12px}
+.overview .historical{font-size:1rem;max-width:690px;margin-top:22px}
+.overview .qualification{font-size:.875rem;color:var(--secondary);max-width:76ch;margin-top:12px}
 .method{font-size:.875rem;line-height:1.55;color:var(--secondary);margin-top:34px;max-width:840px}.method summary{cursor:pointer;font-weight:650;color:var(--ink)}.method p{margin:10px 0}.method li{margin:6px 0;overflow-wrap:anywhere}
 .updated{font-size:.8rem;color:var(--muted);margin-top:30px}
 @media(max-width:700px){
@@ -91,8 +92,8 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   .milestone .metric{gap:3px 9px;margin-bottom:8px}.metric strong{font-size:clamp(1.88rem,7vw,2.45rem)}.metric span{font-size:.83rem}
   .exam{font-size:.85rem;gap:0 6px}.exam dt,.exam dd{padding:5px 0}.exam dd small{display:block}
   .references{font-size:.77rem;gap:3px 9px;margin-top:9px}.axis-year{font-size:12px;text-anchor:start}.axis-quarter{font-size:10px}.density-envelope{fill-opacity:.28;stroke-opacity:.78;stroke-width:1.1}
-  .conclusion{padding-top:34px;padding-bottom:42px}.recap{grid-template-columns:60px 1fr;margin-bottom:28px}
-  .final-numbers{grid-template-columns:1fr;gap:23px}.final-numbers strong{font-size:clamp(2.6rem,13.8vw,3.6rem)}.conclusion .historical{font-size:1rem}
+  .conclusion{padding-top:34px;padding-bottom:42px}.overview{margin-top:28px;padding-top:22px}.recap{grid-template-columns:60px 1fr;margin-bottom:28px}
+  .final-numbers{grid-template-columns:1fr;gap:23px}.final-numbers strong{font-size:clamp(2.6rem,13.8vw,3.6rem)}.overview .historical{font-size:1rem}
 }
 @media(max-width:359px){:root{--axis:48px;--lead:37px}.js .milestone{right:10px}.exam{font-size:.82rem}.milestone .lead{font-size:.96rem}}
 @media(prefers-reduced-motion:reduce){.js .milestone h2{transform:none}}
@@ -104,12 +105,32 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   <p class="range">November 2022 — December 2026</p>
   <h1>Four years in review: AI progress accelerates.</h1>
   <p class="dek">From failing high-school calculus to tackling million-dollar mathematical problems and challenging the foundations of modern cryptography.</p>
+  <section class="overview" aria-label="Executive summary">
+  <h2>Four years of progress in 27 milestones.</h2>
+  <dl class="recap">
+    <dt>2022</dt><dd>Fails AP Calculus.</dd>
+    <dt>2023</dt><dd>Outperforms most university and graduate school applicants on math benchmarks.</dd>
+    <dt>2024</dt><dd>Approaches graduate-level scientific reasoning; reaches Olympiad silver-medal standard; extended thinking becomes public; scores in the 99th percentile on a medical school admission practice exam.</dd>
+    <dt>2025</dt><dd>Reaches Olympiad gold-medal standard; contributes to solutions of open research problems.</dd>
+    <dt>2026</dt><dd>Proposes solutions to four separate mathematical problems, each carrying a US$1 million prize; cryptographic discoveries prompt national security intervention and restrictions on advanced AI research.</dd>
+  </dl>
+  <div class="final-numbers">
+    <div><strong>US$4 million</strong><span>In prizes associated with four separate proposed mathematical solutions</span></div>
+    <div><strong>3 of 7</strong><span>Millennium Prize problems with proposed solutions</span></div>
+    <div><strong>102 days</strong><span>Between the first and third of those announcements</span></div>
+  </div>
+  <p class="historical">Before 2026, only one Millennium Prize problem had been officially solved in 26 years.</p>
+  <p class="historical"><strong>18 of these 27 milestones occurred in 2026; 10 in December alone.</strong> That is more in one month than the nine selected milestones across 2022–2025 combined.</p>
+  <p class="qualification">These are selected events, not a comprehensive measure of AI’s rate of progress.</p>
+  <p class="historical"><strong>In 2022, the challenge was getting AI to do mathematics correctly. By December 2026, a leading AI lab was restricting access to advanced mathematics on its newest models to protect digital security.</strong></p>
+  <p class="qualification">Formal verification, a proposed proof and the mathematical community’s acceptance are distinct milestones. None of the four AI-related prizes above has been awarded.</p>
+  </section>
   <p class="guidance"><svg viewBox="0 0 15 23" fill="none" aria-hidden="true"><path d="M7.5 2v17m-5-5 5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll through four years. The calendar is proportional; the shaded width shows where milestones cluster.</p>
 </header>
 <main>
 <section class="timeline" id="timeline" aria-label="Calendar-proportional timeline of AI achievements">
   <div class="stage" id="stage">
-    <svg class="linework" id="linework" aria-hidden="true"><g id="calendarLayer"><path id="densityEnvelope" class="density-envelope"/><line id="axis" class="axis-main"/><g id="ticks"></g><g id="dots"></g></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><circle id="secondaryDot" class="focus-dot" opacity="0"/><circle id="secondaryCore" class="focus-core" opacity="0"/><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
+    <svg class="linework" id="linework" aria-hidden="true"><g id="calendarLayer"><path id="densityEnvelope" class="density-envelope"/><line id="axis" class="axis-main"/><g id="ticks"></g><g id="dots"></g></g><g id="yearLabels"></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><circle id="secondaryDot" class="focus-dot" opacity="0"/><circle id="secondaryCore" class="focus-core" opacity="0"/><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
     <div class="entries" id="entries">
       <article class="milestone" data-date="2022-11-30">
         <div class="meta"><time datetime="2022-11-30">Nov 30, 2022</time></div>
@@ -336,24 +357,6 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   </div>
 </section>
 <footer class="conclusion">
-  <h2>Four years of progress.</h2>
-  <dl class="recap">
-    <dt>2022</dt><dd>Fails AP Calculus.</dd>
-    <dt>2023</dt><dd>Outperforms most university and graduate school applicants on math benchmarks.</dd>
-    <dt>2024</dt><dd>Approaches graduate-level scientific reasoning; reaches Olympiad silver-medal standard; extended thinking becomes public; scores in the 99th percentile on a medical school admission practice exam.</dd>
-    <dt>2025</dt><dd>Reaches Olympiad gold-medal standard; contributes to solutions of open research problems.</dd>
-    <dt>2026</dt><dd>Proposes solutions to four million-dollar mathematical problems; cryptographic discoveries prompt national security intervention and restrictions on advanced AI research.</dd>
-  </dl>
-  <div class="final-numbers">
-    <div><strong>US$4 million</strong><span>In prizes associated with four proposed mathematical solutions</span></div>
-    <div><strong>3 of 7</strong><span>Millennium Prize problems with proposed solutions</span></div>
-    <div><strong>102 days</strong><span>Between the first and third of those announcements</span></div>
-  </div>
-  <p class="historical">Before 2026, only one Millennium Prize problem had been officially solved in 26 years.</p>
-  <p class="historical"><strong>18 of these 27 milestones occurred in 2026; 10 in December alone.</strong> That is more in one month than the nine selected milestones across 2022–2025 combined.</p>
-  <p class="qualification">These are selected events, not a comprehensive measure of AI’s rate of progress.</p>
-  <p class="historical"><strong>In 2022, the challenge was getting AI to do mathematics correctly. By December 2026, a leading AI lab was restricting access to advanced mathematics on its newest models to protect digital security.</strong></p>
-  <p class="qualification">Formal verification, a proposed proof and the mathematical community’s acceptance are distinct milestones. None of the four AI-related prizes above has been awarded.</p>
   <details class="method">
     <summary>About the dates, benchmarks and sources</summary>
     <p>Each calendar day is drawn at the same scale within a given viewport. The speed at which the calendar moves adjusts to the number of nearby annotations, so that dense dates remain readable. Multiple milestones on one date share a calendar position but retain separate annotations and count individually in the density estimate. Month-only entries use the 15th for positioning; multi-day announcements use their first day. The 2024 MCAT entry refers to the model version as reported retrospectively in a 2025 study.</p>
@@ -362,7 +365,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 25, 2026 · Version 3.14.1.</p>
+  <p class="updated">Updated December 25, 2026 · Version 3.15.</p>
 </footer>
 </main>
 <script>
@@ -388,20 +391,22 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   const blend=(a,b,t)=>'rgb('+a.map((n,i)=>Math.round(mix(n,b[i],t))).join(',')+')';
   const svg=(tag,parent,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);set(e,attrs);parent.append(e);return e};
   function set(e,attrs){for(const [k,v] of Object.entries(attrs)){const value=String(v);if(e.getAttribute(k)!==value)e.setAttribute(k,value)}}
-  for(const id of ['ticks','connectors','dots'])$(id).replaceChildren();
+  for(const id of ['ticks','connectors','dots','yearLabels'])$(id).replaceChildren();
   const paths=el.map(()=>svg('path',$('connectors'),{class:'connector'}));
   const dots=el.map(()=>svg('circle',$('dots'),{class:'dot'}));
-  const ticks=[];
+  const ticks=[],years=[];
   for(let year=2023;year<=2026;year++)for(let month=0;month<12;month++){
     const time=Date.UTC(year,month,1);if(time<=first||time>=last)continue;
     const major=month===0,quarter=month%3===0;
     const line=svg('line',$('ticks'),{class:'axis-tick'});
-    const label=major||quarter?svg('text',$('ticks'),{class:major?'axis-year':'axis-quarter'}):null;
+    const label=major||quarter?svg('text',$(major?'yearLabels':'ticks'),{class:major?'axis-year':'axis-quarter'}):null;
     if(label)label.textContent=major?String(year):['Jan','Apr','Jul','Oct'][month/3];
     ticks.push({time,line,label,major,quarter});
+    if(major)years.push({time,label});
   }
   // First year starts in November; label the starting endpoint.
-  const initial=svg('text',$('ticks'),{class:'axis-year'});initial.textContent='2022';
+  const initial=svg('text',$('yearLabels'),{class:'axis-year'});initial.textContent='2022';
+  years.unshift({time:first,label:initial});
   document.documentElement.classList.add('js');
   let layout=null,raf=0,resizeRaf=0,origin=0,lastScroll=NaN,viewportTop=0;
   const cardState=el.map(()=>({zone:null,top:null,emphasis:null,scale:null}));
@@ -536,9 +541,9 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     for(const t of ticks){
       const y=(t.time-first)/DAY*scale;
       set(t.line,{x1:axisX-(t.major?(small?7:14):t.quarter?9:4),x2:axisX,y1:y,y2:y,'stroke-width':t.major?1.9:t.quarter?1.3:1});
-      if(t.label)set(t.label,{x:small?(t.major?5:axisX-12):axisX-16,y:y+4,opacity:t.major?1:.88});
+      if(t.label&&!t.major)set(t.label,{x:small?axisX-12:axisX-16,y:y+4,opacity:.88});
     }
-    set(initial,{x:small?5:axisX-16,y:4});
+    for(const year of years)set(year.label,{x:small?5:axisX-16});
     set($('focusTick'),{x1:axisX-6,x2:axisX+6});
     set($('secondaryDot'),{cx:axisX,r:small?7:8.5});
     set($('secondaryCore'),{cx:axisX,r:small?4:5});
@@ -581,6 +586,28 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const handoff=margin*margin*(3-2*margin);
     return {index,weight:best*(.5+.5*handoff),runner,secondary:adjacent?second*.5*(1-handoff):0};
   }
+  function yearLabelPositions(shift,l){
+    const inset=17,spacing=20;
+    return years.map((year,i)=>{
+      const natural=(year.time-first)/DAY*l.scale+shift+4;
+      const next=i+1<years.length?(years[i+1].time-first)/DAY*l.scale+shift+4:Infinity;
+      return Math.min(Math.max(natural,inset),next-spacing);
+    });
+  }
+  function paintYears(shift,l){
+    const positions=yearLabelPositions(shift,l);
+    for(let i=0;i<years.length;i++){
+      const y=positions[i];
+      set(years[i].label,{y:y.toFixed(3),visibility:y< -4||y>l.h+16?'hidden':'visible'});
+    }
+    // A quarter label may briefly pass beneath a pinned year label.
+    // Hide only that overlapping text, never its calendar graduation.
+    for(const t of ticks)if(t.label&&!t.major){
+      const y=(t.time-first)/DAY*l.scale+shift+4;
+      const overlap=positions.some(p=>Math.abs(p-y)<15);
+      set(t.label,{opacity:overlap?0:.88});
+    }
+  }
   function paint(){
     if(!layout)return;
     const l=layout,top=origin-pageScroll(),scroll=clamp(-top,0,l.total);
@@ -590,6 +617,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const s=stateAt(scroll,l),centre=l.h/2-entryLift,shift=centre-s.clock;
     const x=l.axis,endX=l.textX-10,lead=Math.max(0,endX-x),bend=Math.min(lead*.24,13);
     set($('calendarLayer'),{transform:'translate(0 '+shift.toFixed(3)+')'});
+    paintYears(shift,l);
     set($('focusTick'),{y1:centre,y2:centre,opacity:s.clock>=l.points[0]&&s.clock<=l.points.at(-1)?0.7:0});
     const {index:focus,weight:focusWeight,runner,secondary}=focusAt(s,l,centre,shift,lead);
     for(let i=0;i<el.length;i++){
