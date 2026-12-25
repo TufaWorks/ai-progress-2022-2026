@@ -23,7 +23,7 @@ for(const scenario of [
   get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return scenario.heights[data.index]||0},
   getBoundingClientRect(){return {top:-scroll,bottom:-scroll+scenario.height+(testLayout?.total||0)}}});
  let testLayout;
- const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore'].map(id=>[id,make()]));
+ const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore','secondaryDot','secondaryCore'].map(id=>[id,make()]));
  ids.entries.children=dates.map((date,index)=>make('article',{date,index}));
  ids.stage.clientWidth=scenario.width;ids.stage.clientHeight=scenario.height;
  const document={getElementById:id=>ids[id],createElement:make,createElementNS:(ns,tag)=>make(tag),querySelector:()=>null,documentElement:make()};
@@ -34,9 +34,10 @@ for(const scenario of [
  const l=testLayout,n=dates.length,lead=l.textX-10-l.axis;
  const intensity=deg=>context.test.angleIntensity(Math.tan(deg*Math.PI/180)*lead,lead);
  assert.equal(intensity(0),1);
- for(const deg of [15,30,45,49]){assert.ok(intensity(deg)>0);assert.ok(Math.abs(intensity(deg)-intensity(-deg))<1e-12);assert.ok(intensity(deg)>intensity(deg+1));}
- assert.ok(intensity(50)<1e-12);
- assert.equal(intensity(51),0);
+ for(const deg of [0,15,30,45,50,60,74,75,76])assert.ok(Math.abs(intensity(deg)-(deg>=75?0:Math.cos(Math.PI*deg/150)))<1e-12);
+ for(const deg of [15,30,45,60,74]){assert.ok(intensity(deg)>0);assert.ok(Math.abs(intensity(deg)-intensity(-deg))<1e-12);assert.ok(intensity(deg)>intensity(deg+1));}
+ assert.ok(intensity(75)<1e-12);
+ assert.equal(intensity(76),0);
  assert.equal(l.heights.length,n);
  assert.ok(l.heights.every(h=>h>0));
  const same=dates.indexOf("2026-12-18");
@@ -77,12 +78,14 @@ for(const scenario of [
     if(expected<l.h+120&&expected+l.heights[i]>-120){assert.ok(Math.abs(cardTop(i)-expected)<.001,'near cards positioned exactly');}
     else assert.ok(cardTop(i)>l.h||cardTop(i)+l.heights[i]<0,'far cards safely parked');
     if(Number(ids.entries.children[i].style['--emphasis'])>0){
-      assert.ok(Math.atan2(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i)),lead)<=50*Math.PI/180+.0001,'focus within 50 degrees');
+      assert.ok(Math.atan2(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i)),lead)<=75*Math.PI/180+.0001,'focus within 75 degrees');
     }
   }
-  const active=ids.entries.children.map((a,i)=>({i,e:Number(a.style['--emphasis'])})).filter(a=>a.e>0);
-  assert.ok(active.length<=1,'single primary focus');
-  if(active.length){const {i,e}=active[0];
+  const active=ids.entries.children.map((a,i)=>({i,e:Number(a.style['--emphasis'])})).filter(a=>a.e>0).sort((a,b)=>b.e-a.e);
+  assert.ok(active.length<=2,'one primary and at most one crossfade');
+  if(active.length===2){assert.equal(Math.abs(active[0].i-active[1].i),1,'consecutive handoff');assert.ok(active[1].e<=.5,'secondary remains subdued');if(l.points[active[0].i]===l.points[active[1].i])assert.equal(Number(ids.secondaryDot.attrs.opacity),0,'same-day ring not duplicated');else assert.ok(Math.abs(Number(ids.secondaryDot.attrs.opacity)-active[1].e)<.00015,'secondary ring matches handoff');}
+  if(active.length){const {i,e}=active.find(a=>Math.abs(Number(ids.focusDot.attrs.cy)-dotY(a.i))<.002&&Number(ids.focusDot.attrs.opacity)===a.e)||active[0];
+   assert.equal(e,active[0].e,'dominant ring has greatest intensity');
    assert.ok(Math.abs(Number(ids.focusDot.attrs.cy)-dotY(i))<.002,'ring belongs to active event');
    assert.equal(Number(ids.focusDot.attrs.opacity),e);
    assert.ok(Math.abs(Number(ids.focusDot.attrs.r)-((l.small?2.8:3.2)+((l.small?7:8.5)-(l.small?2.8:3.2))*e))<.002,'smooth radius');
@@ -94,7 +97,7 @@ for(const scenario of [
     assert.ok(Number(label.attrs.x)+36<=l.axis-7,'year fits before tick (conservative four-digit width)');
    }
    if(Number(ids.focusDot.attrs.opacity)>0){
-    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.002&&Math.atan2(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i)),lead)<=50*Math.PI/180+.0001),'focused marker within angular range');
+    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.002&&Math.atan2(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i)),lead)<=75*Math.PI/180+.0001),'focused marker within angular range');
    }
   }
   for(let i=1;i<n;i++){
@@ -120,9 +123,9 @@ for(const scenario of [
   const numbers=ids.connectors.children[i].getAttribute('d').match(/-?[\d.]+/g).map(Number);
   assert.ok(Math.abs(numbers[1]-numbers[4])<.001,'anchor connector horizontal');
  }
- let widened=0;for(let i=0;i<n-1;i++)for(const f of Array.from({length:99},(_,j)=>(j+1)/100)){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify();for(let j=0;j<n;j++)if(Number(ids.entries.children[j].style['--emphasis'])>.05&&Math.abs(cardTop(j)+l.heights[j]/2-dotY(j))>8)widened++}
- assert.ok(widened>0,'focus visibly extends beyond old 8px gate');
- console.log(scenario.name+': '+widened+' intermediate frames with visible focus beyond the old 8px gate.');
+ let widened=0,crossfades=0,decemberCrossfades=0;for(let i=0;i<n-1;i++)for(const f of Array.from({length:99},(_,j)=>(j+1)/100)){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify();const highlighted=ids.entries.children.filter(a=>Number(a.style['--emphasis'])>.001);if(highlighted.length===2){crossfades++;if(i>=16)decemberCrossfades++}for(let j=0;j<n;j++)if(Number(ids.entries.children[j].style['--emphasis'])>.05&&Math.atan2(Math.abs(cardTop(j)+l.heights[j]/2-dotY(j)),lead)>50*Math.PI/180)widened++}
+ assert.ok(widened>0,'focus visibly extends beyond old 50 degree gate');
+ console.log(scenario.name+': '+widened+' intermediate frames with visible focus beyond the old 50 degree gate; '+crossfades+' crossfade frames ('+decemberCrossfades+' in December).');
  setScroll(l.scrolls[15]);const path=ids.connectors.children[15].getAttribute('d');setScroll(l.scrolls[15]+(l.scrolls[16]-l.scrolls[15])*.5);assert.notEqual(ids.connectors.children[15].getAttribute('d'),path);
  setScroll(0);assert.ok(cardTop(0)>=-.01);setScroll(l.total);assert.ok(cardTop(n-1)+l.heights[n-1]<=scenario.height+.01);
  console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*99)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
