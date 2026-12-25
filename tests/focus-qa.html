@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>V3.15 focus and sticky-year scrolling QA</title><style>body{margin:8px;font:14px system-ui;background:#ddd}section{display:inline-block;vertical-align:top;margin-right:10px}iframe{display:block;border:1px solid #aaa}output{display:block;white-space:pre-wrap;max-width:100%}</style>
+<!doctype html><meta charset="utf-8"><title>V3.16 focus and sticky-year scrolling QA</title><style>body{margin:8px;font:14px system-ui;background:#ddd}section{display:inline-block;vertical-align:top;margin-right:10px}iframe{display:block;border:1px solid #aaa}output{display:block;white-space:pre-wrap;max-width:100%}</style>
 <div id="results">Running…</div><div id="frames"></div>
 <script>
 const sizes=location.search.includes('desktop')?[[1100,760]]:[[390,760],[320,640]];
@@ -8,7 +8,7 @@ async function test(frame,out){
  const dates=cards.map(c=>Date.parse(c.dataset.date)),heights=cards.map(c=>c.offsetHeight),anchors=[Math.max(0,(heights[0]-h)/2+16)],origin=$('timeline').getBoundingClientRect().top+w.scrollY;
  for(let i=1;i<cards.length;i++)anchors.push(anchors[i-1]+Math.max((dates[i]-dates[i-1])/86400000*(small?1.55:2.15),(heights[i-1]+heights[i])/2+(small?28:40)));
  const a=+$('axis').getAttribute('x1'),lead=cards[0].offsetLeft-10-a;
- const dots=[...$('dots').children],err=[];let extended=0,frames=0,handoffs=0;
+ const dots=[...$('dots').children],err=[];let extended=0,frames=0,handoffs=0,previews=0;
  function verify(anchor){
    const yearLabels=[...$('yearLabels').children].sort((a,b)=>Number(a.textContent)-Number(b.textContent));
    const translation=Number($('calendarLayer').getAttribute('transform').match(/translate\(0 (.+)\)/)[1]);
@@ -22,6 +22,13 @@ async function test(frame,out){
    if(d.querySelector('header .overview h2')?.textContent!=='Four years of progress in 27 milestones.')err.push('summary position');
 
    const stage=$('stage').getBoundingClientRect(),ring=$('focusDot'),primary=cards.map((c,i)=>[i,+c.style.getPropertyValue('--emphasis')]).filter(x=>x[1]>.0001).sort((a,b)=>b[1]-a[1]);
+   const cue=[$('previewBefore'),$('previewAfter')];
+   const cueOpacity=Math.max(...cue.map(r=>+r.getAttribute('opacity')));
+   if(cueOpacity>.3)previews++;
+   if(+ring.getAttribute('opacity')>=.351&&cueOpacity>0)err.push('preview competing with primary');
+   for(const r of cue)if(+r.getAttribute('opacity')>0&&!dots.some(dot=>Math.abs(+dot.getAttribute('cy')+translation- +r.getAttribute('cy'))<.002))err.push('preview outside date');
+   if(w.getComputedStyle(d.querySelector('.qualification')).fontStyle!=='italic'||w.getComputedStyle(d.querySelector('.note')).fontStyle!=='italic')err.push('note style');
+   if($('nowLabel').textContent!=='Now')err.push('end label');
    if(primary.length>2)err.push('too many highlights');
    if(primary.length===2){handoffs++;if(Math.abs(primary[0][0]-primary[1][0])!==1||primary[1][1]>.5)err.push('invalid crossfade');}
    for(const [i,e] of primary){
@@ -34,12 +41,12 @@ async function test(frame,out){
    for(let i=1;i<cards.length;i++){const b=cards[i].getBoundingClientRect(),p=cards[i-1].getBoundingClientRect();if(b.top<stage.bottom&&b.bottom>stage.top&&p.bottom>stage.top&&p.top<stage.bottom&&b.top<p.bottom+(small?27:39))err.push('collision');}
  }
  // Actual scroll events with animation-frame paints, both directions, around a sparse and crowded date.
- for(const i of [cards.findIndex(c=>c.dataset.date==="2024-03-04"),cards.findIndex(c=>c.dataset.date==="2024-09-12"),cards.findIndex(c=>c.dataset.date==="2026-12-18")+1]){
+ for(const i of [cards.findIndex(c=>c.dataset.date==="2024-03-04"),cards.findIndex(c=>c.dataset.date==="2024-09-12"),cards.findIndex(c=>c.dataset.date==="2026-12-05")-1,cards.findIndex(c=>c.dataset.date==="2026-12-18")+1]){
    for(const f of [0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1,.5,0]){
      w.scrollTo(0,origin+anchors[i]+(anchors[i+1]-anchors[i])*f);await next();frames++;verify(f===0?i:f===1?i+1:undefined);
    }
  }
- out.textContent=(err.length?'FAIL '+[...new Set(err)].join(', '):'PASS')+' · '+frames+' actual scroll frames · '+extended+' visible widened-focus frames · '+handoffs+' crossfade frames';return !err.length&&extended>0;
+ out.textContent=(err.length?'FAIL '+[...new Set(err)].join(', '):'PASS')+' · '+frames+' actual scroll frames · '+extended+' visible widened-focus frames · '+handoffs+' crossfade frames · '+previews+' early marker cue frames';return !err.length&&extended>0;
 }
 Promise.all(sizes.map(([width,height])=>new Promise(resolve=>{
  const section=document.createElement('section'),out=document.createElement('output'),frame=document.createElement('iframe');section.append(out,frame);document.getElementById('frames').append(section);frame.width=width;frame.height=height;out.textContent=width+' × '+height+' Running…';frame.onload=()=>test(frame,out).then(ok=>resolve({width,height,ok,result:out.textContent})).catch(e=>{out.textContent=e.message;resolve({width,height,ok:false,result:e.message})});frame.src='index.html';

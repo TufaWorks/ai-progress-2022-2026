@@ -32,7 +32,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .milestone h2{font-family:var(--serif);font-weight:400;letter-spacing:-.045em;font-size:clamp(1.8rem,3.25vw,3.15rem);line-height:1.08;margin-bottom:12px;transform-origin:left center}
 .milestone .lead{font-size:1.03rem;line-height:1.49;color:var(--ink);max-width:65ch}
 .milestone p+p{margin-top:8px}
-.milestone .note{font-size:.875rem;color:var(--secondary);line-height:1.47;margin-top:10px;max-width:68ch}
+.milestone .note{font-style:italic;font-size:.875rem;color:var(--secondary);line-height:1.47;margin-top:10px;max-width:68ch}
 .milestone .metric{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 13px;margin:2px 0 10px}
 .metric strong{font-family:var(--serif);font-size:clamp(1.85rem,3.65vw,3rem);font-weight:400;letter-spacing:-.055em;line-height:1.08;color:var(--accent);font-variant-numeric:lining-nums tabular-nums}
 .metric span{font-size:.9rem;font-weight:550;color:var(--secondary)}
@@ -61,6 +61,8 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .dot{fill:var(--accent);stroke:var(--paper);stroke-width:.55;vector-effect:non-scaling-stroke}
 .focus-dot{fill:var(--paper);stroke:var(--accent);stroke-width:1.8;vector-effect:non-scaling-stroke}
 .focus-core{fill:var(--accent)}
+.preview-dot{fill:none;stroke:var(--accent);stroke-width:1.45;vector-effect:non-scaling-stroke}
+.axis-now{font-weight:650;fill:var(--accent)}
 .focus-tick{stroke:#a04430;stroke-width:1.1;opacity:.64}
 .conclusion{padding-top:54px;padding-bottom:70px;border-top:1px solid var(--line)}
 .overview{margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
@@ -73,7 +75,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .final-numbers strong{font:400 clamp(2.3rem,4.5vw,4.1rem)/1 var(--serif);letter-spacing:-.065em;color:var(--accent);white-space:nowrap}
 .final-numbers span{display:block;font-size:.9rem;line-height:1.4;color:var(--secondary);margin-top:8px}
 .overview .historical{font-size:1rem;max-width:690px;margin-top:22px}
-.overview .qualification{font-size:.875rem;color:var(--secondary);max-width:76ch;margin-top:12px}
+.overview .qualification{font-style:italic;font-size:.875rem;color:var(--secondary);max-width:76ch;margin-top:12px}
 .method{font-size:.875rem;line-height:1.55;color:var(--secondary);margin-top:34px;max-width:840px}.method summary{cursor:pointer;font-weight:650;color:var(--ink)}.method p{margin:10px 0}.method li{margin:6px 0;overflow-wrap:anywhere}
 .updated{font-size:.8rem;color:var(--muted);margin-top:30px}
 @media(max-width:700px){
@@ -130,7 +132,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 <main>
 <section class="timeline" id="timeline" aria-label="Calendar-proportional timeline of AI achievements">
   <div class="stage" id="stage">
-    <svg class="linework" id="linework" aria-hidden="true"><g id="calendarLayer"><path id="densityEnvelope" class="density-envelope"/><line id="axis" class="axis-main"/><g id="ticks"></g><g id="dots"></g></g><g id="yearLabels"></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><circle id="secondaryDot" class="focus-dot" opacity="0"/><circle id="secondaryCore" class="focus-core" opacity="0"/><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
+    <svg class="linework" id="linework" aria-hidden="true"><g id="calendarLayer"><path id="densityEnvelope" class="density-envelope"/><line id="axis" class="axis-main"/><g id="ticks"></g><g id="dots"></g><text id="nowLabel" class="axis-quarter axis-now">Now</text></g><g id="yearLabels"></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><circle id="previewBefore" class="preview-dot" opacity="0"/><circle id="previewAfter" class="preview-dot" opacity="0"/><circle id="secondaryDot" class="focus-dot" opacity="0"/><circle id="secondaryCore" class="focus-core" opacity="0"/><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
     <div class="entries" id="entries">
       <article class="milestone" data-date="2022-11-30">
         <div class="meta"><time datetime="2022-11-30">Nov 30, 2022</time></div>
@@ -365,7 +367,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 25, 2026 · Version 3.15.</p>
+  <p class="updated">Updated December 25, 2026 · Version 3.16.</p>
 </footer>
 </main>
 <script>
@@ -374,7 +376,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   const DAY=86400000, $=id=>document.getElementById(id);
   const timeline=$('timeline'),stage=$('stage'),entries=$('entries'),el=[...entries.querySelectorAll('.milestone')];
   const dates=el.map(a=>Date.parse(a.dataset.date+'T00:00:00Z'));
-  const first=dates[0],last=dates.at(-1);
+  const first=dates[0],last=dates.at(-1),reviewEnd=Date.UTC(2026,11,25);
   // One Gaussian per milestone, using the same dates as the calendar anchors.
   // Sample once in calendar days and use a single global normalization.
   const bandwidth=22, eventDays=dates.map(d=>(d-first)/DAY);
@@ -536,7 +538,10 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const offsets=[0];for(let i=1;i<heights.length;i++)offsets.push(offsets[i-1]+heights[i-1]+gap);
     layout={w,h,paddingHeight,small,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap,halfWidth,clockTangents,cardTangents:cardVelocity,offsets};
     // Calendar geometry is static until a genuine layout change.
-    set($('axis'),{x1:axisX,x2:axisX,y1:points[0],y2:points.at(-1)});
+    const nowY=(reviewEnd-first)/DAY*scale;
+    set($('axis'),{x1:axisX,x2:axisX,y1:points[0],y2:nowY});
+    set($('nowLabel'),{x:axisX-(small?12:16),y:nowY+4});
+    for(const id of ['previewBefore','previewAfter'])set($(id),{cx:axisX,r:small?5.3:6.2});
     dots.forEach((dot,i)=>set(dot,{cx:axisX,cy:points[i],r:small?2.8:3.2}));
     for(const t of ticks){
       const y=(t.time-first)/DAY*scale;
@@ -585,6 +590,17 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const margin=adjacent?clamp((best-second)/(best*.35),0,1):1;
     const handoff=margin*margin*(3-2*margin);
     return {index,weight:best*(.5+.5*handoff),runner,secondary:adjacent?second*.5*(1-handoff):0};
+  }
+  // An early, hollow marker cue bridges the periods when both descriptions
+  // are too steep for the 75-degree full-focus rule. It follows the scroll
+  // interval, not calendar distance, so tightly clustered dates stay legible.
+  // Leave title and connector emphasis entirely on the original angle curve.
+  function previewAt(s,l,shift,focusWeight){
+    const smooth=t=>t*t*(3-2*t);
+    const strength=.78*(1-smooth(clamp(focusWeight/.35,0,1)));
+    const after=smooth(s.f),same=l.points[s.k]===l.points[s.k+1];
+    const weight=(i,w)=>{const y=l.points[i]+shift;return y>=0&&y<=l.h?strength*w:0};
+    return {before:weight(s.k,same?1:1-after),after:same?0:weight(s.k+1,after)};
   }
   function yearLabelPositions(shift,l){
     const inset=17,spacing=20;
@@ -638,6 +654,12 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
         set(paths[i],{visibility:'visible',d:`M ${x} ${p.toFixed(3)} H ${x+bend} L ${endX-bend} ${c.toFixed(3)} H ${endX}`,stroke:color,'stroke-opacity':(.30+.62*emphasis).toFixed(3),'stroke-width':(0.75+.65*emphasis).toFixed(3)});
       }else set(paths[i],{visibility:'hidden'});
     }
+    const preview=previewAt(s,l,shift,focusWeight);
+    function previewMarker(id,i,weight){
+      set($(id),{cy:(l.points[i]+shift).toFixed(3),opacity:weight.toFixed(4)});
+    }
+    previewMarker('previewBefore',s.k,preview.before);
+    previewMarker('previewAfter',s.k+1,preview.after);
     const base=l.small?2.8:3.2;
     function marker(dot,core,i,weight){
       if(!weight){set($(dot),{opacity:0});set($(core),{opacity:0});return}

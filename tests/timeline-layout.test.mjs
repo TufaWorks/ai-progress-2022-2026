@@ -6,6 +6,9 @@ assert.equal((html.match(/<script>/g)||[]).length,1);
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel\s*=\s*["']stylesheet|<(?:img|iframe|audio|video)\b[^>]*\bsrc\s*=|@import\s|\bfetch\s*\(/i.test(html),'self-contained, no external runtime resources');
 const dates=[...html.matchAll(/<article class="milestone" data-date="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(dates.length,27);
+assert.match(html,/\.milestone \.note\{font-style:italic/);
+assert.match(html,/\.overview \.qualification\{font-style:italic/);
+assert.match(html,/<text id="nowLabel"[^>]*>Now<\/text>/);
 assert.ok(html.indexOf('Four years of progress in 27 milestones.')<html.indexOf('id="timeline"'));
 assert.ok(html.includes('four separate mathematical problems, each carrying a US$1 million prize'));
 assert.ok(html.indexOf('id="timeline"')<html.indexOf('<details class="method">'));
@@ -30,7 +33,7 @@ for(const scenario of [
   get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return this.tag==='span'&&this.style.cssText?.includes('100svh')?scenario.height:scenario.heights[data.index]||0},
   getBoundingClientRect(){return {top:-scroll,bottom:-scroll+scenario.height+(testLayout?.total||0)}}});
  let testLayout;
- const ids=Object.fromEntries(['stage','timeline','entries','ticks','yearLabels','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore','secondaryDot','secondaryCore'].map(id=>[id,make()]));
+ const ids=Object.fromEntries(['stage','timeline','entries','ticks','yearLabels','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore','secondaryDot','secondaryCore','previewBefore','previewAfter','nowLabel'].map(id=>[id,make()]));
  ids.entries.children=dates.map((date,index)=>make('article',{date,index}));
  ids.stage.clientWidth=scenario.width;ids.stage.clientHeight=scenario.height;
  const document={getElementById:id=>ids[id],createElement:make,createElementNS:(ns,tag)=>make(tag),querySelector:()=>null,documentElement:make()};
@@ -76,6 +79,20 @@ for(const scenario of [
  function verify(){
   assert.equal(ids.densityEnvelope.attrs.d,densityPath,'density unchanged during scrolling');
   const shift=shiftY();
+  const state=context.test.stateAt(scroll,l);
+  const nowY=(Date.parse("2026-12-25")-Date.parse(dates[0]))/86400000*l.scale;
+  assert.ok(Math.abs(Number(ids.axis.attrs.y2)-nowY)<.001,'axis ends at review date');
+  assert.ok(Math.abs(Number(ids.nowLabel.attrs.y)-nowY-4)<.001,'Now label at end');
+  const previews=[ids.previewBefore,ids.previewAfter];
+  const primary=Number(ids.focusDot.attrs.opacity);
+  if(primary>=.3501)assert.ok(previews.every(p=>Number(p.attrs.opacity)===0),'preview yields to full focus');
+  for(let q=0;q<2;q++){
+   const opacity=Number(previews[q].attrs.opacity);
+   assert.ok(opacity>=0&&opacity<=.78);
+   if(opacity>0)assert.ok(Math.abs(Number(previews[q].attrs.cy)-dotY(state.k+q))<.002,'preview stays on exact event date');
+  }
+  if(l.points[state.k]===l.points[state.k+1])assert.equal(Number(previews[1].attrs.opacity),0,'same-day preview rings not duplicated');
+  if(primary<.05&&dotY(state.k)>=0&&dotY(state.k+1)<=l.h)assert.ok(previews.some(p=>Number(p.attrs.opacity)>.3),'weak-focus gap has clearly visible marker cue');
   const yearDates=[dates[0],...['2023','2024','2025','2026'].map(y=>y+'-01-01')];
   const yearYs=yearDates.map(d=>(Date.parse(d)-Date.parse(dates[0]))/86400000*l.scale+shift+4);
   const yr=ids.yearLabels.children;
@@ -135,6 +152,7 @@ for(const scenario of [
   setScroll(l.scrolls[i]);verify();assert.ok(Math.abs(dotY(i)-scenario.height/2)<.001);
   assert.ok(Math.abs(Number(ids.focusDot.attrs.cy)-dotY(i))<.001,'focused marker matches event');
   assert.equal(Number(ids.focusDot.attrs.opacity),1);
+  assert.equal(Number(ids.previewBefore.attrs.opacity),0);assert.equal(Number(ids.previewAfter.attrs.opacity),0);
   assert.ok(Math.abs(Number(ids.focusCore.attrs.cy)-dotY(i))<.001);
   assert.equal(Number(ids.focusCore.attrs.opacity),1);
   assert.ok(Number(ids.focusCore.attrs.r)>Number(ids.dots.children[i].attrs.r));
