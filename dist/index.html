@@ -76,6 +76,10 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .method{font-size:.875rem;line-height:1.55;color:var(--secondary);margin-top:34px;max-width:840px}.method summary{cursor:pointer;font-weight:650;color:var(--ink)}.method p{margin:10px 0}.method li{margin:6px 0;overflow-wrap:anywhere}
 .updated{font-size:.8rem;color:var(--muted);margin-top:30px}
 @media(max-width:700px){
+  /* The small viewport is a padding reference, not the visible clipping box.
+     Dynamic toolbar height must not leave the stage stuck at 100svh. */
+  .js .stage{height:100vh;height:var(--visible-height,100vh);top:var(--visible-top,0px)}
+  @supports(height:100dvh){.js .stage{height:var(--visible-height,100dvh)}}
   :root{--axis:54px;--lead:43px}
   .masthead,.conclusion{padding-left:20px;padding-right:20px}.masthead{padding-top:37px;padding-bottom:18px}
   .masthead .range{font-size:.73rem;letter-spacing:.09em;margin-bottom:17px}h1{font-size:clamp(3.15rem,10.2vw,4.6rem);line-height:1.01}
@@ -358,7 +362,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 25, 2026 · Version 3.14.</p>
+  <p class="updated">Updated December 25, 2026 · Version 3.14.1.</p>
 </footer>
 </main>
 <script>
@@ -399,7 +403,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   // First year starts in November; label the starting endpoint.
   const initial=svg('text',$('ticks'),{class:'axis-year'});initial.textContent='2022';
   document.documentElement.classList.add('js');
-  let layout=null,raf=0,resizeRaf=0,origin=0,lastScroll=NaN;
+  let layout=null,raf=0,resizeRaf=0,origin=0,lastScroll=NaN,viewportTop=0;
   const cardState=el.map(()=>({zone:null,top:null,emphasis:null,scale:null}));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // All dates retain their exact calendar positions. For each anchor, solve the
@@ -463,13 +467,38 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const centres=l.solutions[k].map((y,i)=>cubic(y,l.solutions[k+1][i],l.cardTangents[k][i],l.cardTangents[k+1][i],f,dt));
     return {k,f,clock,centres};
   }
+  // Use the actual visible viewport on phones at normal zoom. Dynamic CSS
+  // viewport units remain the fallback when VisualViewport is unavailable
+  // (including restricted browser modes). Keep Safari's default safe areas.
+  function syncViewport(small){
+    const v=window.visualViewport;
+    const valid=small&&v&&Math.abs(v.scale-1)<.01&&Number.isFinite(v.height)&&v.height>0;
+    const fallback=small&&!v&&window.CSS&&!window.CSS.supports('height','100dvh')&&window.innerHeight>0;
+    const height=valid?Math.round(v.height):fallback?Math.round(window.innerHeight):null;
+    viewportTop=valid?Math.max(0,Math.round(v.offsetTop||0)):0;
+    if(height!==null)stage.style.setProperty('--visible-height',height+'px');
+    else stage.style.removeProperty('--visible-height');
+    if(viewportTop)stage.style.setProperty('--visible-top',viewportTop+'px');
+    else stage.style.removeProperty('--visible-top');
+  }
+  function stableHeight(h,small){
+    if(!small)return h;
+    const probe=document.createElement('span');
+    probe.style.cssText='position:absolute;width:0;height:100svh;visibility:hidden;pointer-events:none';
+    stage.append(probe);const result=probe.offsetHeight;probe.remove();
+    return result>0?result:h;
+  }
+  const pageScroll=()=>window.scrollY+viewportTop;
   function measure(){
-    const previous=layout,box=timeline.getBoundingClientRect();
-    const scrollBefore=previous?clamp(window.scrollY-origin,0,previous.total):0;
+    const previous=layout,oldScroll=pageScroll(),oldOrigin=origin;
+    const scrollBefore=previous?clamp(oldScroll-origin,0,previous.total):0;
     const before=previous?stateAt(scrollBefore,previous):null;
-    const wasSticky=previous&&window.scrollY>=origin&&window.scrollY<=origin+previous.total;
-    const w=stage.clientWidth,h=stage.clientHeight,small=w<=700;
+    const wasSticky=previous&&oldScroll>=origin&&oldScroll<=origin+previous.total;
+    const w=stage.clientWidth,small=w<=700;
+    syncViewport(small);
+    const box=timeline.getBoundingClientRect(),h=stage.clientHeight;
     if(w<1||h<1)return;
+    const paddingHeight=stableHeight(h,small);
     // Calendar scale is constant for all dates at a given viewport width.
     const scale=small?1.55:2.15;
     // CSS clamp() returns a string in custom props; use a measuring element's
@@ -480,13 +509,19 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const textX=el[0].offsetLeft;
     const heights=el.map(a=>a.offsetHeight);
     origin=window.scrollY+box.top;
-    if(previous&&previous.w===w&&previous.h===h&&previous.axis===axisX&&previous.textX===textX&&heights.every((v,i)=>v===previous.heights[i])){
-      if(wasSticky&&Math.abs(origin+scrollBefore-window.scrollY)>2)window.scrollTo(0,origin+scrollBefore);
+    if(previous&&previous.w===w&&previous.paddingHeight===paddingHeight&&previous.axis===axisX&&previous.textX===textX&&heights.every((v,i)=>v===previous.heights[i])){
+      // The toolbar can animate every scroll frame. Height-only changes
+      // change the clip and focus centre, never the calendar/scroll mapping.
+      // Do not reposition for a height-only change: it interrupts momentum scrolling in Safari.
+      if(previous.h!==h){previous.h=h;timeline.style.height=(previous.total+h)+'px';}
+      // Preserve the existing desktop origin correction; on mobile only a
+      // genuine document-origin change (not toolbar height) can warrant it.
+      if(wasSticky&&Math.abs(origin-oldOrigin)>2&&Math.abs(origin+scrollBefore-pageScroll())>2)window.scrollTo(0,origin+scrollBefore-viewportTop);
       lastScroll=NaN;paint();return;
     }
     const gap=small?28:40,points=dates.map(d=>(d-first)/DAY*scale);
     const {solutions,separation}=pack(points,heights,gap);
-    const head=Math.max(0,(heights[0]-h)/2+16),tail=Math.max(0,(heights.at(-1)-h)/2+16);
+    const head=Math.max(0,(heights[0]-paddingHeight)/2+16),tail=Math.max(0,(heights.at(-1)-paddingHeight)/2+16);
     const scrolls=[head];
     for(let i=1;i<points.length;i++)scrolls.push(scrolls[i-1]+Math.max(points[i]-points[i-1],separation(i)));
     const total=scrolls.at(-1)+tail;
@@ -494,7 +529,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     set($('densityEnvelope'),{d:envelopePath(axisX,scale,halfWidth)});
     const clockTangents=tangents(points,scrolls,1),cardVelocity=cardTangents(solutions,scrolls,separation);
     const offsets=[0];for(let i=1;i<heights.length;i++)offsets.push(offsets[i-1]+heights[i-1]+gap);
-    layout={w,h,small,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap,halfWidth,clockTangents,cardTangents:cardVelocity,offsets};
+    layout={w,h,paddingHeight,small,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap,halfWidth,clockTangents,cardTangents:cardVelocity,offsets};
     // Calendar geometry is static until a genuine layout change.
     set($('axis'),{x1:axisX,x2:axisX,y1:points[0],y2:points.at(-1)});
     dots.forEach((dot,i)=>set(dot,{cx:axisX,cy:points[i],r:small?2.8:3.2}));
@@ -516,7 +551,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
       let target=mix(scrolls[before.k],scrolls[before.k+1],before.f);
       if(scrollBefore<previous.scrolls[0])target=clamp(scrolls[0]+scrollBefore-previous.scrolls[0],0,total);
       if(scrollBefore>previous.scrolls.at(-1))target=clamp(scrolls.at(-1)+scrollBefore-previous.scrolls.at(-1),0,total);
-      if(Math.abs(origin+target-window.scrollY)>2)window.scrollTo(0,origin+target);
+      if(Math.abs(origin+target-pageScroll())>2)window.scrollTo(0,origin+target-viewportTop);
     }
     paint();
   }
@@ -548,7 +583,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   }
   function paint(){
     if(!layout)return;
-    const l=layout,top=origin-window.scrollY,scroll=clamp(-top,0,l.total);
+    const l=layout,top=origin-pageScroll(),scroll=clamp(-top,0,l.total);
     // Outside the pinned stage, skip redundant animation work.
     const entryLift=Math.min(Math.max(0,top)*.33,160,Math.max(0,(l.h-l.heights[0])/2-24));
     const key=scroll-entryLift;if(key===lastScroll)return;lastScroll=key;
@@ -591,13 +626,17 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   function remeasure(){if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;measure()})}
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',remeasure,{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',remeasure,{passive:true});
+    window.visualViewport.addEventListener('scroll',remeasure,{passive:true});
+  }
   if(reduced.addEventListener)reduced.addEventListener('change',()=>{lastScroll=NaN;schedule()});
   if('ResizeObserver' in window){const ro=new ResizeObserver(remeasure);el.forEach(a=>ro.observe(a));ro.observe(stage);const masthead=document.querySelector('.masthead');if(masthead)ro.observe(masthead);}
   entries.addEventListener('focusin',e=>{
     const a=e.target.closest('.milestone');if(!a||!layout)return;
     const b=e.target.getBoundingClientRect();
     const bounds=stage.getBoundingClientRect();
-    if(b.top<Math.max(0,bounds.top)||b.bottom>Math.min(bounds.bottom,window.innerHeight)){const i=el.indexOf(a);window.scrollTo(0,origin+layout.scrolls[i]);}
+    if(b.top<Math.max(viewportTop,bounds.top)||b.bottom>Math.min(bounds.bottom,viewportTop+layout.h)){const i=el.indexOf(a);window.scrollTo(0,origin+layout.scrolls[i]-viewportTop);}
   });
   measure();
 })();

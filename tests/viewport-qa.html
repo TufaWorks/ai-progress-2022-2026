@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><title>V3.14.1 viewport QA</title><style>body{margin:8px;font:14px system-ui;background:#ddd}iframe{display:block;border:1px solid #aaa}output{display:block;white-space:pre-wrap}</style>
+<div id="results">Running…</div><div id="frames"></div>
+<script>
+const sizes=location.search.includes('desktop')?[[1100,760]]:[[402,640],[320,500]];
+const next=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+async function test(frame,out,base){
+ const w=frame.contentWindow,d=frame.contentDocument,$=id=>d.getElementById(id),cards=[...d.querySelectorAll('.milestone')],small=Number(frame.width)<=700;
+ const err=[]; let frames=0;
+ // Iframes do not have collapsible browser toolbars. Hold the small viewport
+ // reference constant while resizing the real iframe visual viewport.
+ if(small){const style=d.createElement('style');style.textContent='#stage > span[style*="100svh"]{height:'+base+'px!important}';d.head.append(style);}
+ const stage=$('stage'), timeline=$('timeline');
+ const dates=cards.map(c=>Date.parse(c.dataset.date)),heights=cards.map(c=>c.offsetHeight),anchors=[Math.max(0,(heights[0]-base)/2+16)];
+ for(let i=1;i<cards.length;i++)anchors.push(anchors[i-1]+Math.max((dates[i]-dates[i-1])/86400000*(small?1.55:2.15),(heights[i-1]+heights[i])/2+(small?28:40)));
+ const origin=timeline.getBoundingClientRect().top+w.scrollY;
+ const dots=[...$('dots').children];
+ function check(index,expectedScroll,expectedHeight){
+  frames++;
+  const b=stage.getBoundingClientRect(),v=w.visualViewport,visible=v?v.height:w.innerHeight,ring=$('focusDot'),dot=dots[index].getBoundingClientRect(),card=cards[index].getBoundingClientRect();
+  if(Math.abs(stage.clientHeight-visible)>1)err.push('stage/visible viewport height '+stage.clientHeight+'/'+visible);
+  if(Math.abs(stage.clientHeight-expectedHeight)>1)err.push('wrong stage height');
+  if(Math.abs(w.scrollY-expectedScroll)>1.5)err.push('scroll jumped');
+  if(Math.abs(b.top-(v?.offsetTop||0))>1.5||Math.abs(b.bottom-((v?.offsetTop||0)+visible))>1.5)err.push('blank space or overflow');
+  if(Math.abs((dot.top+dot.bottom)/2-(b.top+b.height/2))>1.5)err.push('dot not at visible centre '+cards[index].dataset.date);
+  if(Math.abs((card.top+card.bottom-dot.top-dot.bottom)/2)>1.5)err.push('connector not horizontal');
+  if(+ring.getAttribute('opacity')<.98)err.push('focus missing');
+  const path=$('connectors').children[index].getAttribute('d').match(/-?[\d.]+/g).map(Number);
+  if(Math.abs(path[1]-path[4])>1.5)err.push('connector ends not aligned');
+ }
+ for(const index of [3,5,24]){
+  const y=origin+anchors[index];w.scrollTo(0,y);await next();check(index,y,base);
+  if(small){
+   for(const extra of [40,100,55,0]){
+    frame.height=base+extra;await next();check(index,y,base+extra);
+   }
+  }
+ }
+ // VisualViewport-unavailable fallback: actual iframe dynamic viewport.
+ if(small){
+   const original=w.visualViewport;Object.defineProperty(w,'visualViewport',{configurable:true,value:undefined});
+   frame.height=base+85;await next();check(24,origin+anchors[24],base+85);
+   Object.defineProperty(w,'visualViewport',{configurable:true,value:original});
+   frame.height=base;await next();
+ }
+ out.textContent=(err.length?'FAIL '+[...new Set(err)].join('; '):'PASS')+' · '+frames+' viewport/scroll checks';return {ok:!err.length,result:out.textContent};
+}
+Promise.all(sizes.map(([width,height])=>new Promise(resolve=>{
+ const section=document.createElement('section'),out=document.createElement('output'),frame=document.createElement('iframe');section.append(out,frame);document.getElementById('frames').append(section);frame.width=width;frame.height=height;out.textContent=width+' × '+height+' Running…';frame.onload=()=>test(frame,out,height).then(r=>resolve({width,height,...r})).catch(e=>resolve({width,height,ok:false,result:e.message}));frame.src='index.html';
+}))).then(r=>document.getElementById('results').textContent=JSON.stringify(r));
+</script>

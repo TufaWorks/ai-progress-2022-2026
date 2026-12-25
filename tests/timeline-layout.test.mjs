@@ -21,10 +21,10 @@ for(const scenario of [
  {name:'short phone',width:320,height:430,axis:48,left:85,heights:[620,650,610,680,480,660,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
 ]){
  let scroll=0;const listeners={},pending=[];
- const make=(tag='div',data={})=>({tag,data,children:[],attrs:{},style:{setProperty(k,v){this[k]=v}},dataset:data,classList:{add(){}},
+ const make=(tag='div',data={})=>({tag,data,children:[],attrs:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},dataset:data,classList:{add(){}},
   append(c){this.children.push(c)},remove(){},replaceChildren(){this.children=[]},querySelectorAll(){return this.children},
   setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},addEventListener(){},
-  get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return scenario.heights[data.index]||0},
+  get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return this.tag==='span'&&this.style.cssText?.includes('100svh')?scenario.height:scenario.heights[data.index]||0},
   getBoundingClientRect(){return {top:-scroll,bottom:-scroll+scenario.height+(testLayout?.total||0)}}});
  let testLayout;
  const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore','secondaryDot','secondaryCore'].map(id=>[id,make()]));
@@ -132,6 +132,38 @@ for(const scenario of [
  console.log(scenario.name+': '+widened+' intermediate frames with visible focus beyond the old 50 degree gate; '+crossfades+' crossfade frames ('+decemberCrossfades+' in December).');
  setScroll(l.scrolls[15]);const path=ids.connectors.children[15].getAttribute('d');setScroll(l.scrolls[15]+(l.scrolls[16]-l.scrolls[15])*.5);assert.notEqual(ids.connectors.children[15].getAttribute('d'),path);
  setScroll(0);assert.ok(cardTop(0)>=-.01);setScroll(l.total);assert.ok(cardTop(n-1)+l.heights[n-1]<=scenario.height+.01);
+ if(l.small){
+   // Reproduce the screenshot: a fixed small-viewport reference while the
+   // visual viewport grows by 100 CSS pixels when browser chrome collapses.
+   const index=3,anchor=l.scrolls[index],oldAnchors=[...l.scrolls],oldTotal=l.total;
+   setScroll(anchor);
+   for(const extra of [35,100,62,0]){
+     const h=scenario.height+extra;
+     window.visualViewport={height:h,offsetTop:0,scale:1};
+     ids.stage.clientHeight=h;
+     context.test.measure();
+     assert.equal(context.test.layout,l,'height-only resize retains packed calendar geometry');
+     assert.equal(l.h,h);
+     assert.equal(ids.stage.style['--visible-height'],h+'px');
+     assert.deepEqual([...l.scrolls],oldAnchors);
+     assert.equal(l.total,oldTotal);
+     assert.equal(scroll,anchor,'toolbar resize does not interrupt scroll');
+     assert.equal(ids.timeline.style.height,oldTotal+h+'px');
+     assert.ok(Math.abs(dotY(index)-h/2)<.001);
+     assert.ok(Math.abs(cardTop(index)+l.heights[index]/2-h/2)<.001);
+     assert.equal(Number(ids.focusDot.attrs.opacity),1);
+     verify();
+   }
+   // Restricted browser mode: CSS dynamic height fallback without VV.
+   delete window.visualViewport;ids.stage.clientHeight=scenario.height+80;
+   context.test.measure();
+   assert.equal(ids.stage.style['--visible-height'],undefined);
+   assert.equal(l.h,scenario.height+80);
+   assert.equal(scroll,anchor);
+   assert.equal(Number(ids.focusDot.attrs.opacity),1);
+   ids.stage.clientHeight=scenario.height;context.test.measure();
+   console.log(scenario.name+': visual viewport expansion, collapse and CSS fallback preserve centre and anchor.');
+ }
  console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*99)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
 }
 console.log('All standalone source and layout checks passed.');
