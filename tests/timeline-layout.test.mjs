@@ -10,7 +10,7 @@ assert.deepEqual(dates.slice(2,4),["2023-12-14","2024-01-17"]);
 assert.equal(dates.filter(d=>d==="2026-12-18").length,2);
 assert.equal(dates.at(-1),"2026-12-21");
 assert.deepEqual(dates,dates.slice().sort());
-const script=html.split('<script>')[1].split('</script>')[0].replace(/measure\(\);\s*\}\)\(\);\s*$/, 'measure(); globalThis.test={pack,stateAt,densityAt,samples,peak,get layout(){return layout},measure,paint};})();');
+const script=html.split('<script>')[1].split('</script>')[0].replace(/measure\(\);\s*\}\)\(\);\s*$/, 'measure(); globalThis.test={pack,stateAt,angleIntensity,focusAt,densityAt,samples,peak,get layout(){return layout},measure,paint};})();');
 for(const scenario of [
  {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,335,325,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
  {name:'phone',width:375,height:820,axis:54,left:97,heights:[490,530,490,465,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
@@ -31,7 +31,12 @@ for(const scenario of [
  const context=vm.createContext({document,window,matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},requestAnimationFrame:fn=>{pending.push(fn);return pending.length},console});
  vm.runInContext(script,context);
  testLayout=context.test.layout;
- const l=testLayout,n=dates.length;
+ const l=testLayout,n=dates.length,lead=l.textX-10-l.axis;
+ const intensity=deg=>context.test.angleIntensity(Math.tan(deg*Math.PI/180)*lead,lead);
+ assert.equal(intensity(0),1);
+ for(const deg of [15,30,45,49]){assert.ok(intensity(deg)>0);assert.ok(Math.abs(intensity(deg)-intensity(-deg))<1e-12);assert.ok(intensity(deg)>intensity(deg+1));}
+ assert.ok(intensity(50)<1e-12);
+ assert.equal(intensity(51),0);
  assert.equal(l.heights.length,n);
  assert.ok(l.heights.every(h=>h>0));
  const same=dates.indexOf("2026-12-18");
@@ -71,9 +76,17 @@ for(const scenario of [
     const expected=logicalTop(i);
     if(expected<l.h+120&&expected+l.heights[i]>-120){assert.ok(Math.abs(cardTop(i)-expected)<.001,'near cards positioned exactly');}
     else assert.ok(cardTop(i)>l.h||cardTop(i)+l.heights[i]<0,'far cards safely parked');
-    if(l.small&&Number(ids.entries.children[i].style['--emphasis'])>0){
-      assert.ok(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<8.001,'mobile emphasis only when nearly aligned');
+    if(Number(ids.entries.children[i].style['--emphasis'])>0){
+      assert.ok(Math.atan2(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i)),lead)<=50*Math.PI/180+.0001,'focus within 50 degrees');
     }
+  }
+  const active=ids.entries.children.map((a,i)=>({i,e:Number(a.style['--emphasis'])})).filter(a=>a.e>0);
+  assert.ok(active.length<=1,'single primary focus');
+  if(active.length){const {i,e}=active[0];
+   assert.ok(Math.abs(Number(ids.focusDot.attrs.cy)-dotY(i))<.002,'ring belongs to active event');
+   assert.equal(Number(ids.focusDot.attrs.opacity),e);
+   assert.ok(Math.abs(Number(ids.focusDot.attrs.r)-((l.small?2.8:3.2)+((l.small?7:8.5)-(l.small?2.8:3.2))*e))<.002,'smooth radius');
+   assert.ok(Math.abs(Number(ids.connectors.children[i].attrs['stroke-width'])-(.75+.65*e))<.002,'connector emphasis follows ring');
   }
   if(l.small){
    for(const label of ids.ticks.children.filter(e=>e.tag==='text'&&e.attrs.class==='axis-year')){
@@ -81,7 +94,7 @@ for(const scenario of [
     assert.ok(Number(label.attrs.x)+36<=l.axis-7,'year fits before tick (conservative four-digit width)');
    }
    if(Number(ids.focusDot.attrs.opacity)>0){
-    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.002&&Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<8.001),'focused marker has nearly horizontal connector');
+    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.002&&Math.atan2(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i)),lead)<=50*Math.PI/180+.0001),'focused marker within angular range');
    }
   }
   for(let i=1;i<n;i++){
@@ -107,7 +120,9 @@ for(const scenario of [
   const numbers=ids.connectors.children[i].getAttribute('d').match(/-?[\d.]+/g).map(Number);
   assert.ok(Math.abs(numbers[1]-numbers[4])<.001,'anchor connector horizontal');
  }
- for(let i=0;i<n-1;i++)for(const f of Array.from({length:99},(_,j)=>(j+1)/100)){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify()}
+ let widened=0;for(let i=0;i<n-1;i++)for(const f of Array.from({length:99},(_,j)=>(j+1)/100)){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify();for(let j=0;j<n;j++)if(Number(ids.entries.children[j].style['--emphasis'])>.05&&Math.abs(cardTop(j)+l.heights[j]/2-dotY(j))>8)widened++}
+ assert.ok(widened>0,'focus visibly extends beyond old 8px gate');
+ console.log(scenario.name+': '+widened+' intermediate frames with visible focus beyond the old 8px gate.');
  setScroll(l.scrolls[15]);const path=ids.connectors.children[15].getAttribute('d');setScroll(l.scrolls[15]+(l.scrolls[16]-l.scrolls[15])*.5);assert.notEqual(ids.connectors.children[15].getAttribute('d'),path);
  setScroll(0);assert.ok(cardTop(0)>=-.01);setScroll(l.total);assert.ok(cardTop(n-1)+l.heights[n-1]<=scenario.height+.01);
  console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*99)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');

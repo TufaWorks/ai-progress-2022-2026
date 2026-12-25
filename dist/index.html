@@ -350,7 +350,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 24, 2026 · Version 3.11.</p>
+  <p class="updated">Updated December 24, 2026 · Version 3.12.</p>
 </footer>
 </main>
 <script>
@@ -510,6 +510,29 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     }
     paint();
   }
+  // Measure the overall inclination from calendar dot to description,
+  // not the shorter diagonal between the two decorative horizontal ends.
+  const focusAngle=50*Math.PI/180;
+  function angleIntensity(delta,lead){
+    const angle=Math.atan2(Math.abs(delta),Math.max(1,lead));
+    return angle>=focusAngle?0:(1+Math.cos(Math.PI*angle/focusAngle))/2;
+  }
+  function focusAt(s,l,centre,shift,lead){
+    let index=0,best=0,second=0;
+    for(let i=0;i<l.points.length;i++){
+      const p=l.points[i]+shift,c=s.centres[i]+shift;
+      if(p<0||p>l.h||c+l.heights[i]/2<0||c-l.heights[i]/2>l.h)continue;
+      const angle=angleIntensity(p-c,lead);
+      if(!angle)continue;
+      const score=angle*Math.exp(-(((c-centre)/(l.h*.29))**2)-(((p-centre)/(l.h*.38))**2));
+      if(score>best){second=best;best=score;index=i}
+      else if(score>second)second=score;
+    }
+    // Fade through a tie so the one primary marker never teleports at full
+    // intensity between competing nearby events. No scrolling delay or snap.
+    const margin=best?clamp((best-second)/(best*.25),0,1):0;
+    return {index,weight:best*margin*margin*(3-2*margin)};
+  }
   function paint(){
     if(!layout)return;
     const l=layout,top=origin-window.scrollY,scroll=clamp(-top,0,l.total);
@@ -520,13 +543,10 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const x=l.axis,endX=l.textX-10,lead=Math.max(0,endX-x),bend=Math.min(lead*.24,13);
     set($('calendarLayer'),{transform:'translate(0 '+shift.toFixed(3)+')'});
     set($('focusTick'),{y1:centre,y2:centre,opacity:s.clock>=l.points[0]&&s.clock<=l.points.at(-1)?0.7:0});
-    let focus=0,focusWeight=-1;
+    const {index:focus,weight:focusWeight}=focusAt(s,l,centre,shift,lead);
     for(let i=0;i<el.length;i++){
       const p=l.points[i]+shift,c=s.centres[i]+shift,top=c-l.heights[i]/2,bottom=top+l.heights[i];
-      // A short, smooth fade replaces the abrupt subpixel focus gate.
-      // At the exact anchor, the connector is still perfectly horizontal.
-      const a=clamp(1-Math.abs(p-c)/8,0,1),aligned=l.small?a*a*(3-2*a):1;
-      const distance=(c-centre)/(l.h*.29),emphasis=Math.exp(-distance*distance)*aligned;
+      const emphasis=i===focus?focusWeight:0;
       const state=cardState[i],zone=bottom< -120?-1:top>l.h+120?1:0;
       // Park distant cards outside the clip in document order. They stay in
       // the accessibility tree; focusin can bring a keyboard-focused card in.
@@ -541,12 +561,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
         const color=blend([141,145,136],[160,68,48],emphasis);
         set(paths[i],{visibility:'visible',d:`M ${x} ${p.toFixed(3)} H ${x+bend} L ${endX-bend} ${c.toFixed(3)} H ${endX}`,stroke:color,'stroke-opacity':(.30+.62*emphasis).toFixed(3),'stroke-width':(0.75+.65*emphasis).toFixed(3)});
       }else set(paths[i],{visibility:'hidden'});
-      const score=emphasis*Math.exp(-(((p-centre)/(l.h*.38))**2));
-      if(score>focusWeight){focus=i;focusWeight=score}
     }
-    const opacity=clamp((focusWeight-.08)/.65,0,1).toFixed(4),y=(l.points[focus]+shift).toFixed(3);
-    set($('focusDot'),{cy:y,opacity});
-    set($('focusCore'),{cy:y,opacity});
+    const opacity=focusWeight.toFixed(4),y=(l.points[focus]+shift).toFixed(3);
+    const base=l.small?2.8:3.2;
+    set($('focusDot'),{cy:y,r:mix(base,l.small?7:8.5,focusWeight).toFixed(3),opacity});
+    set($('focusCore'),{cy:y,r:mix(base,l.small?4:5,focusWeight).toFixed(3),opacity});
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
   function remeasure(){if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;measure()})}

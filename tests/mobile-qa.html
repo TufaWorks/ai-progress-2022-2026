@@ -17,7 +17,7 @@ async function test(frame,out){
      const envelope=$('densityEnvelope').getBBox();if(envelope.width<57)errors.push('density too narrow');
      for(let j=0;j<cards.length;j++){
        const b=cards[j].getBoundingClientRect(), point=dot[j].getBoundingClientRect(), p=(point.top+point.bottom)/2-stage.top, e=+cards[j].style.getPropertyValue('--emphasis');
-       if(e>.001&&Math.abs((b.top+b.bottom)/2-stage.top-p)>9)errors.push('focus alignment');
+       if(e>.001&&Math.atan2(Math.abs((b.top+b.bottom)/2-stage.top-p),cards[j].offsetLeft-10-Number($('axis').getAttribute('x1')))>50*Math.PI/180+.002)errors.push('focus angle');
        if(j&&b.bottom>stage.top&&b.top<stage.bottom&&cards[j-1].getBoundingClientRect().bottom>stage.top&&b.top<cards[j-1].getBoundingClientRect().bottom+27)errors.push('collision');
      }
    }
