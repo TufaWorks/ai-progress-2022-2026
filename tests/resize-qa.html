@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Timeline resize QA</title><style>body{font:14px system-ui;background:#eee}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap}</style><pre id="results">Running…</pre><iframe id="frame" width="390" height="760" src="optimized-qa.html"></iframe>
+<script>
+const frame=document.getElementById('frame'),out=document.getElementById('results'),wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+frame.onload=async()=>{try{
+ const w=frame.contentWindow,d=frame.contentDocument,stage=d.getElementById('stage'),timeline=d.getElementById('timeline'),cards=[...d.querySelectorAll('.milestone')],dots=[...d.getElementById('dots').children],idx=cards.findIndex(c=>c.dataset.date==='2026-12-16');
+ w.scrollTo(0,timeline.offsetTop+w.qaLayout().scrolls[idx]);await wait();
+ let errors=[],results=[];
+ for(const [width,height] of [[390,760],[320,640],[390,844],[1100,760],[390,760]]){
+  frame.width=width;frame.height=height;await wait();await wait();
+  const l=w.qaLayout(),actual=w.scrollY-timeline.offsetTop,expected=l.scrolls[idx],b=cards[idx].getBoundingClientRect(),p=dots[idx].getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const err=Math.abs(actual-expected),alignment=Math.abs((b.top+b.bottom-p.top-p.bottom)/2);
+  results.push(width+' × '+height+' · scroll error '+err.toFixed(2)+'px · alignment '+alignment.toFixed(2)+'px');
+  if(err>3||alignment>3||Math.abs((p.top+p.bottom-s.top-s.bottom)/2)>3)errors.push('lost anchor');
+ }
+ // Keyboard focus of a distant parked card.
+ const target=cards[2].querySelector('a');target.focus();await wait();
+ if(Math.abs(w.scrollY-timeline.offsetTop-w.qaLayout().scrolls[2])>3)errors.push('keyboard focus lost');
+ w.scrollTo(0,timeline.offsetTop+w.qaLayout().scrolls[idx]);await wait();
+ out.textContent=(errors.length?'FAIL '+errors.join(', '):'PASS — resize anchor and keyboard focus')+'\n'+results.join('\n');
+}catch(e){out.textContent='ERROR '+e.stack}};
+</script>

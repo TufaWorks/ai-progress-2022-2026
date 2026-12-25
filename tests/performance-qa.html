@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Timeline comparison QA</title><style>body{font:14px system-ui;margin:8px;background:#eee}iframe{border:1px solid #aaa;display:block}pre{white-space:pre-wrap;margin:4px 0;max-width:1300px}</style><pre id="results">Running…</pre><iframe id="frame"></iframe>
+<script>
+const out=document.getElementById('results'),frame=document.getElementById('frame');
+const next=()=>new Promise(r=>requestAnimationFrame(r));
+const q=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
+const round=x=>+x.toFixed(2);
+async function measure(file,width,height){
+ frame.width=width;frame.height=height;
+ await new Promise(r=>{frame.onload=r;frame.src=file+'?qa='+Date.now()});
+ const w=frame.contentWindow,d=frame.contentDocument,t=d.getElementById('timeline'),s=d.getElementById('stage'),cards=[...d.querySelectorAll('.milestone')],dots=[...d.getElementById('dots').children],l=w.qaLayout();
+ const start=t.offsetTop,end=start+t.offsetHeight-s.clientHeight;
+ const mo=new w.MutationObserver(()=>{});mo.observe(s,{attributes:true,subtree:true});
+ let updates=[],flush=[],mutation=[],errors=[];
+ // Directly time the actual page paint code and browser layout flush at the
+ // same set of scroll positions; no rAF scheduling/throttling in this sample.
+ const positions=[];for(let i=0;i<100;i++)positions.push(i/99);for(let i=98;i>=0;i--)positions.push(i/99);
+ for(const f of positions){
+   w.scrollTo(0,start+(end-start)*f); const before=w.performance.now();w.qaPaint();const mid=w.performance.now();
+   const stage=s.getBoundingClientRect();const visible=cards.map(c=>c.getBoundingClientRect()).filter(b=>b.bottom>stage.top&&b.top<stage.bottom);
+   // Force geometry/style reads after every update; validate visible spacing.
+   for(let j=1;j<visible.length;j++)if(visible[j].top<visible[j-1].bottom+25)errors.push('collision');
+   const after=w.performance.now(); updates.push(mid-before);flush.push(after-before);mutation.push(mo.takeRecords().length);
+ }
+ mo.disconnect();
+ if(file.includes('optimized')){
+   for(let i=0;i<cards.length;i++){w.scrollTo(0,start+l.scrolls[i]);w.qaPaint();
+     const card=cards[i].getBoundingClientRect(),dot=dots[i].getBoundingClientRect(),stage=s.getBoundingClientRect();
+     if(Math.abs((card.top+card.bottom)/2-(dot.top+dot.bottom)/2)>2.5)errors.push('anchor alignment');
+     if(Math.abs((dot.top+dot.bottom)/2-(stage.top+stage.bottom)/2)>2.5)errors.push('anchor centre');
+     const focus=d.getElementById('focusDot').getBoundingClientRect();if(Math.abs((focus.top+focus.bottom)/2-(dot.top+dot.bottom)/2)>2.5)errors.push('focused ring');
+   }
+   // Resize to the identical width/height and check no scroll jump; actual
+   // dimension change is tested in the separate browser fixture.
+   const old=w.scrollY;w.dispatchEvent(new w.Event('resize'));await next();await next();if(Math.abs(w.scrollY-old)>1)errors.push('same-size resize jump');
+ }
+ // A short real rAF scroll sample, which can be throttled by cloud browser.
+ let intervals=[],callbacks=[],prior=0;const orig=w.requestAnimationFrame.bind(w);
+ w.requestAnimationFrame=cb=>orig(ts=>{const n=w.performance.now();cb(ts);callbacks.push(w.performance.now()-n)});
+ for(let i=0;i<16;i++){w.scrollTo(0,start+(end-start)*i/15);const ts=await next();if(i>1)intervals.push(ts-prior);prior=ts;}
+ return {file,width,height,positions:positions.length,medianUpdateMs:round(q(updates,.5)),p95UpdateMs:round(q(updates,.95)),medianUpdateAndLayoutMs:round(q(flush,.5)),p95UpdateAndLayoutMs:round(q(flush,.95)),medianMutations:q(mutation,.5),p95FrameIntervalMs:round(q(intervals,.95)),medianCallbackMs:round(q(callbacks,.5)),p95CallbackMs:round(q(callbacks,.95)),errors:[...new Set(errors)]};
+}
+(async()=>{out.textContent='';for(const [w,h] of [[1100,760],[390,760],[320,640]])for(const file of ['baseline-qa.html','optimized-qa.html']){out.textContent+='Running '+file+' '+w+'…\n';const r=await measure(file,w,h);out.textContent+=JSON.stringify(r)+'\n'}out.textContent+='DONE';})().catch(e=>out.textContent+='ERROR '+e.stack);
+</script>

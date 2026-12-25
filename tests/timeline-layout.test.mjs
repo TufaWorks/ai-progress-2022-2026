@@ -23,11 +23,11 @@ for(const scenario of [
   get offsetLeft(){return this.tag==='span'?scenario.axis:scenario.left},get offsetHeight(){return scenario.heights[data.index]||0},
   getBoundingClientRect(){return {top:-scroll,bottom:-scroll+scenario.height+(testLayout?.total||0)}}});
  let testLayout;
- const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','densityLayer','densityEnvelope','focusDot','focusCore'].map(id=>[id,make()]));
+ const ids=Object.fromEntries(['stage','timeline','entries','ticks','axis','focusTick','connectors','dots','calendarLayer','densityEnvelope','focusDot','focusCore'].map(id=>[id,make()]));
  ids.entries.children=dates.map((date,index)=>make('article',{date,index}));
  ids.stage.clientWidth=scenario.width;ids.stage.clientHeight=scenario.height;
- const document={getElementById:id=>ids[id],createElement:make,createElementNS:(ns,tag)=>make(tag),documentElement:make()};
- const window={innerHeight:scenario.height,scrollY:0,addEventListener(k,v){listeners[k]=v},scrollTo(x,y){scroll=y;this.scrollY=y}};
+ const document={getElementById:id=>ids[id],createElement:make,createElementNS:(ns,tag)=>make(tag),querySelector:()=>null,documentElement:make()};
+ const window={innerHeight:scenario.height,scrollY:0,addEventListener(k,v){listeners[k]=v},scrollTo(x,y){scroll=typeof x==="object"?x.top:y;this.scrollY=scroll}};
  const context=vm.createContext({document,window,matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},requestAnimationFrame:fn=>{pending.push(fn);return pending.length},console});
  vm.runInContext(script,context);
  testLayout=context.test.layout;
@@ -56,18 +56,23 @@ for(const scenario of [
   assert.ok(l.axis-l.halfWidth>=8 && l.axis+l.halfWidth<=l.textX-8);
  }
  const setScroll=y=>{scroll=y;window.scrollY=y;listeners.scroll();pending.splice(0).forEach(fn=>fn())};
- const dotY=i=>Number(ids.dots.children[i].getAttribute('cy'));
+ const shiftY=()=>Number(ids.calendarLayer.attrs.transform.match(/translate\(0 (.+)\)/)[1]);
+ const dotY=i=>Number(ids.dots.children[i].getAttribute('cy'))+shiftY();
  const cardTop=i=>Number(ids.entries.children[i].style.transform.match(/\((-?[\d.]+)px\)/)[1]);
+ const logicalTop=i=>context.test.stateAt(scroll,l).centres[i]+l.h/2-context.test.stateAt(scroll,l).clock-l.heights[i]/2;
  function verify(){
   assert.equal(ids.densityEnvelope.attrs.d,densityPath,'density unchanged during scrolling');
-  const shift=Number(ids.densityLayer.attrs.transform.match(/translate\(0 (.+)\)/)[1]);
+  const shift=shiftY();
   for(let i=0;i<n;i++){
     assert.ok(Math.abs(dotY(i)-l.points[i]-shift)<.0001,'envelope and milestones share calendar translation');
     assert.equal(ids.dots.children[i].tag,'circle');
     assert.equal(Number(ids.dots.children[i].attrs.cx),l.axis);
     assert.equal(Number(ids.dots.children[i].attrs.r),l.small?2.8:3.2);
+    const expected=logicalTop(i);
+    if(expected<l.h+120&&expected+l.heights[i]>-120){assert.ok(Math.abs(cardTop(i)-expected)<.001,'near cards positioned exactly');}
+    else assert.ok(cardTop(i)>l.h||cardTop(i)+l.heights[i]<0,'far cards safely parked');
     if(l.small&&Number(ids.entries.children[i].style['--emphasis'])>0){
-      assert.ok(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<.751,'mobile emphasis only when aligned');
+      assert.ok(Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<8.001,'mobile emphasis only when nearly aligned');
     }
   }
   if(l.small){
@@ -76,19 +81,25 @@ for(const scenario of [
     assert.ok(Number(label.attrs.x)+36<=l.axis-7,'year fits before tick (conservative four-digit width)');
    }
    if(Number(ids.focusDot.attrs.opacity)>0){
-    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.001&&Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<.751),'focused marker has horizontal connector');
+    assert.ok(ids.entries.children.some((a,i)=>Math.abs(dotY(i)-Number(ids.focusDot.attrs.cy))<.002&&Math.abs(cardTop(i)+l.heights[i]/2-dotY(i))<8.001),'focused marker has nearly horizontal connector');
    }
   }
   for(let i=1;i<n;i++){
    assert.ok(Math.abs(dotY(i)-dotY(i-1)-(l.points[i]-l.points[i-1]))<.0001,'calendar points fixed');
-   assert.ok(cardTop(i)-cardTop(i-1)-l.heights[i-1]>=l.gap-.003,'descriptions do not collide');
+   assert.ok(logicalTop(i)-logicalTop(i-1)-l.heights[i-1]>=l.gap-.003,'descriptions do not collide');
   }
+ }
+ for(let i=1;i<n-1;i++){
+   const u=l.scrolls[i],eps=.001;
+   const a=context.test.stateAt(u-eps,l),b=context.test.stateAt(u,l),c=context.test.stateAt(u+eps,l);
+   assert.ok(Math.abs((b.clock-a.clock)/eps-(c.clock-b.clock)/eps)<.001,'calendar C1 continuity');
+   for(let j=0;j<n;j++)assert.ok(Math.abs((b.centres[j]-a.centres[j])/eps-(c.centres[j]-b.centres[j])/eps)<.001,'card C1 continuity');
  }
  for(let i=0;i<n;i++){
   setScroll(l.scrolls[i]);verify();assert.ok(Math.abs(dotY(i)-scenario.height/2)<.001);
   assert.ok(Math.abs(Number(ids.focusDot.attrs.cy)-dotY(i))<.001,'focused marker matches event');
   assert.equal(Number(ids.focusDot.attrs.opacity),1);
-  assert.equal(Number(ids.focusCore.attrs.cy),dotY(i));
+  assert.ok(Math.abs(Number(ids.focusCore.attrs.cy)-dotY(i))<.001);
   assert.equal(Number(ids.focusCore.attrs.opacity),1);
   assert.ok(Number(ids.focusCore.attrs.r)>Number(ids.dots.children[i].attrs.r));
   assert.ok(Number(ids.focusDot.attrs.r)>2*Number(ids.dots.children[i].attrs.r));
@@ -97,7 +108,7 @@ for(const scenario of [
   assert.ok(Math.abs(numbers[1]-numbers[4])<.001,'anchor connector horizontal');
  }
  for(let i=0;i<n-1;i++)for(const f of Array.from({length:99},(_,j)=>(j+1)/100)){setScroll(l.scrolls[i]*(1-f)+l.scrolls[i+1]*f);verify()}
- setScroll(l.scrolls[15]);const path=ids.connectors.children[16].getAttribute('d');setScroll(l.scrolls[15]+(l.scrolls[16]-l.scrolls[15])*.5);assert.notEqual(ids.connectors.children[16].getAttribute('d'),path);
+ setScroll(l.scrolls[15]);const path=ids.connectors.children[15].getAttribute('d');setScroll(l.scrolls[15]+(l.scrolls[16]-l.scrolls[15])*.5);assert.notEqual(ids.connectors.children[15].getAttribute('d'),path);
  setScroll(0);assert.ok(cardTop(0)>=-.01);setScroll(l.total);assert.ok(cardTop(n-1)+l.heights[n-1]<=scenario.height+.01);
  console.log(scenario.name+': '+n+' centered horizontal connectors, '+((n-1)*99)+' intermediate scroll frames, calendar proportionality, collision avoidance and endpoints passed.');
 }

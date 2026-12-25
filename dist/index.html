@@ -44,10 +44,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 .illustration .comparison{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.55rem);letter-spacing:-.05em;line-height:1.13}
 .comparison b{font-weight:400;color:var(--accent)}
 .illustration .note{margin-top:6px}
-.js .stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;overflow:clip;isolation:isolate}
+.js .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;overflow:clip;isolation:isolate}
 .js .linework{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.js .timeline{overflow-anchor:none}
 .js .entries{position:absolute;inset:0;margin:0;padding:0;pointer-events:none}
-.js .milestone{position:absolute;top:0;left:var(--annotation);right:clamp(24px,5vw,66px);margin:0;pointer-events:auto;will-change:transform;padding:7px 5px 7px 0}
+.js .milestone{position:absolute;top:0;left:var(--annotation);right:clamp(24px,5vw,66px);margin:0;pointer-events:auto;padding:7px 5px 7px 0}
 .js .milestone h2{transform:scale(var(--headline-scale));color:color-mix(in srgb,var(--accent) calc(var(--emphasis)*100%),var(--ink))}
 .js .milestone .meta time{color:color-mix(in srgb,var(--accent) calc(35% + var(--emphasis)*65%),var(--muted))}
 .js .milestone .lead{color:color-mix(in srgb,var(--ink) calc(78% + var(--emphasis)*22%),var(--muted))}
@@ -104,7 +105,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
 <main>
 <section class="timeline" id="timeline" aria-label="Calendar-proportional timeline of AI achievements">
   <div class="stage" id="stage">
-    <svg class="linework" id="linework" aria-hidden="true"><g id="densityLayer"><path id="densityEnvelope" class="density-envelope"/></g><line id="axis" class="axis-main"/><g id="ticks"></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><g id="dots"></g><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
+    <svg class="linework" id="linework" aria-hidden="true"><g id="calendarLayer"><path id="densityEnvelope" class="density-envelope"/><line id="axis" class="axis-main"/><g id="ticks"></g><g id="dots"></g></g><line id="focusTick" class="focus-tick"/><g id="connectors"></g><circle id="focusDot" class="focus-dot"/><circle id="focusCore" class="focus-core"/></svg>
     <div class="entries" id="entries">
       <article class="milestone" data-date="2022-11-30">
         <div class="meta"><time datetime="2022-11-30">Nov 30, 2022</time></div>
@@ -349,7 +350,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 24, 2026 · Version 3.10.</p>
+  <p class="updated">Updated December 24, 2026 · Version 3.11.</p>
 </footer>
 </main>
 <script>
@@ -374,7 +375,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
   const blend=(a,b,t)=>'rgb('+a.map((n,i)=>Math.round(mix(n,b[i],t))).join(',')+')';
   const svg=(tag,parent,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);set(e,attrs);parent.append(e);return e};
-  function set(e,attrs){for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v))}
+  function set(e,attrs){for(const [k,v] of Object.entries(attrs)){const value=String(v);if(e.getAttribute(k)!==value)e.setAttribute(k,value)}}
   for(const id of ['ticks','connectors','dots'])$(id).replaceChildren();
   const paths=el.map(()=>svg('path',$('connectors'),{class:'connector'}));
   const dots=el.map(()=>svg('circle',$('dots'),{class:'dot'}));
@@ -390,7 +391,8 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   // First year starts in November; label the starting endpoint.
   const initial=svg('text',$('ticks'),{class:'axis-year'});initial.textContent='2022';
   document.documentElement.classList.add('js');
-  let layout=null,raf=0,resizeRaf=0;
+  let layout=null,raf=0,resizeRaf=0,origin=0,lastScroll=NaN;
+  const cardState=el.map(()=>({zone:null,top:null,emphasis:null,scale:null}));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // All dates retain their exact calendar positions. For each anchor, solve the
   // ordered non-overlap constraints outwards. Linear interpolation of two packed
@@ -405,24 +407,59 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     });
     return {solutions,separation};
   }
+  // Monotone cubic Hermite interpolation: common derivatives at the knots
+  // avoid speed discontinuities. Card tangent constraints keep every Bezier
+  // control polygon inside the ordered, collision-free region.
+  function tangents(values,scrolls,end=0){
+    const d=values.slice(1).map((v,i)=>(v-values[i])/(scrolls[i+1]-scrolls[i]));
+    return values.map((_,i)=>{
+      if(!i||i===values.length-1)return end?Math.min(end,Math.max(0,3*(i?d.at(-1):d[0]))):0;
+      const a=d[i-1],b=d[i];
+      return a*b>0?Math.sign(a)*Math.min(Math.abs(a),Math.abs(b)):0;
+    });
+  }
+  function cardTangents(solutions,scrolls,separation){
+    const n=solutions.length;
+    const byCard=solutions[0].map((_,i)=>tangents(solutions.map(row=>row[i]),scrolls));
+    return solutions.map((row,k)=>{
+      const v=byCard.map(a=>a[k]);
+      // Any tightly packed run must share a tangent at this knot.
+      for(let i=0;i<n;){
+        let j=i;while(j+1<n&&row[j+1]-row[j]-separation(j+1)<1e-7)j++;
+        if(j>i){const t=v.slice(i,j+1).reduce((a,b)=>Math.abs(a)<Math.abs(b)?a:b);for(let q=i;q<=j;q++)v[q]=t;}
+        i=j+1;
+      }
+      // Scale the shared tangent vector if either adjacent cubic control
+      // point could violate a required gap. Convexity guarantees separation
+      // at every intermediate scroll position, not only sampled frames.
+      let factor=1;
+      for(let i=1;i<n;i++){
+        const slack=Math.max(0,row[i]-row[i-1]-separation(i)),delta=v[i]-v[i-1];
+        if(k<n-1&&delta<0)factor=Math.min(factor,3*slack/(-delta*(scrolls[k+1]-scrolls[k])));
+        if(k>0&&delta>0)factor=Math.min(factor,3*slack/(delta*(scrolls[k]-scrolls[k-1])));
+      }
+      return v.map(t=>t*factor);
+    });
+  }
+  function cubic(a,b,va,vb,f,dt){
+    const f2=f*f,f3=f2*f;
+    return (2*f3-3*f2+1)*a+(f3-2*f2+f)*dt*va+(-2*f3+3*f2)*b+(f3-f2)*dt*vb;
+  }
   function stateAt(scroll,l){
     const end=l.scrolls.at(-1);
     if(scroll<=l.scrolls[0])return {k:0,f:0,clock:l.points[0]+scroll-l.scrolls[0],centres:l.solutions[0]};
     if(scroll>=end)return {k:l.scrolls.length-2,f:1,clock:l.points.at(-1)+scroll-end,centres:l.solutions.at(-1)};
     let k=0;while(k<l.scrolls.length-2&&scroll>l.scrolls[k+1])k++;
-    const f=(scroll-l.scrolls[k])/(l.scrolls[k+1]-l.scrolls[k]);
-    // In compressed mobile intervals, keep each anchor aligned briefly before
-    // smoothly passing to the next packed layout. Calendar motion stays linear.
-    const compressed=l.small&&l.points[k+1]-l.points[k]<l.scrolls[k+1]-l.scrolls[k]-1;
-    const t=compressed?clamp((f-.12)/.76,0,1):f;
-    const centres=l.solutions[k].map((y,i)=>mix(y,l.solutions[k+1][i],t));
-    return {k,f,clock:mix(l.points[k],l.points[k+1],f),centres};
+    const dt=l.scrolls[k+1]-l.scrolls[k],f=(scroll-l.scrolls[k])/dt;
+    const clock=cubic(l.points[k],l.points[k+1],l.clockTangents[k],l.clockTangents[k+1],f,dt);
+    const centres=l.solutions[k].map((y,i)=>cubic(y,l.solutions[k+1][i],l.cardTangents[k][i],l.cardTangents[k+1][i],f,dt));
+    return {k,f,clock,centres};
   }
   function measure(){
     const previous=layout,box=timeline.getBoundingClientRect();
-    const scrollBefore=previous?clamp(-box.top,0,previous.total):0;
+    const scrollBefore=previous?clamp(window.scrollY-origin,0,previous.total):0;
     const before=previous?stateAt(scrollBefore,previous):null;
-    const wasSticky=previous&&box.top<=0&&box.bottom>=previous.h;
+    const wasSticky=previous&&window.scrollY>=origin&&window.scrollY<=origin+previous.total;
     const w=stage.clientWidth,h=stage.clientHeight,small=w<=700;
     if(w<1||h<1)return;
     // Calendar scale is constant for all dates at a given viewport width.
@@ -434,6 +471,11 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     stage.append(probe);const axisX=probe.offsetLeft;probe.remove();
     const textX=el[0].offsetLeft;
     const heights=el.map(a=>a.offsetHeight);
+    origin=window.scrollY+box.top;
+    if(previous&&previous.w===w&&previous.h===h&&previous.axis===axisX&&previous.textX===textX&&heights.every((v,i)=>v===previous.heights[i])){
+      if(wasSticky&&Math.abs(origin+scrollBefore-window.scrollY)>2)window.scrollTo(0,origin+scrollBefore);
+      lastScroll=NaN;paint();return;
+    }
     const gap=small?28:40,points=dates.map(d=>(d-first)/DAY*scale);
     const {solutions,separation}=pack(points,heights,gap);
     const head=Math.max(0,(heights[0]-h)/2+16),tail=Math.max(0,(heights.at(-1)-h)/2+16);
@@ -442,68 +484,81 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     const total=scrolls.at(-1)+tail;
     const halfWidth=small?Math.min(35,axisX-8,textX-axisX-8):Math.min(49,axisX-12,textX-axisX-16);
     set($('densityEnvelope'),{d:envelopePath(axisX,scale,halfWidth)});
-    layout={w,h,small,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap,halfWidth};
+    const clockTangents=tangents(points,scrolls,1),cardVelocity=cardTangents(solutions,scrolls,separation);
+    const offsets=[0];for(let i=1;i<heights.length;i++)offsets.push(offsets[i-1]+heights[i-1]+gap);
+    layout={w,h,small,axis:axisX,textX,scale,heights,points,solutions,scrolls,total,gap,halfWidth,clockTangents,cardTangents:cardVelocity,offsets};
+    // Calendar geometry is static until a genuine layout change.
+    set($('axis'),{x1:axisX,x2:axisX,y1:points[0],y2:points.at(-1)});
+    dots.forEach((dot,i)=>set(dot,{cx:axisX,cy:points[i],r:small?2.8:3.2}));
+    for(const t of ticks){
+      const y=(t.time-first)/DAY*scale;
+      set(t.line,{x1:axisX-(t.major?(small?7:14):t.quarter?9:4),x2:axisX,y1:y,y2:y,'stroke-width':t.major?1.9:t.quarter?1.3:1});
+      if(t.label)set(t.label,{x:small?(t.major?5:axisX-12):axisX-16,y:y+4,opacity:t.major?1:.88});
+    }
+    set(initial,{x:small?5:axisX-16,y:4});
+    set($('focusTick'),{x1:axisX-6,x2:axisX+6});
+    set($('focusDot'),{cx:axisX,r:small?7:8.5});
+    set($('focusCore'),{cx:axisX,r:small?4:5});
+    cardState.forEach(c=>{c.top=null;c.zone=null;});
+    lastScroll=NaN;
     timeline.style.height=(total+h)+'px';
     if(wasSticky&&before){
       let target=mix(scrolls[before.k],scrolls[before.k+1],before.f);
       if(scrollBefore<previous.scrolls[0])target=clamp(scrolls[0]+scrollBefore-previous.scrolls[0],0,total);
       if(scrollBefore>previous.scrolls.at(-1))target=clamp(scrolls.at(-1)+scrollBefore-previous.scrolls.at(-1),0,total);
-      if(Math.abs(target-scrollBefore)>2)window.scrollTo(0,window.scrollY+box.top+target);
+      if(Math.abs(origin+target-window.scrollY)>2)window.scrollTo(0,origin+target);
     }
     paint();
   }
   function paint(){
     if(!layout)return;
-    const l=layout,top=timeline.getBoundingClientRect().top,scroll=clamp(-top,0,l.total),s=stateAt(scroll,l);
-    // Bring the opening annotation into view as the reader leaves the title,
-    // then settle the focal line at the viewport midpoint before sticky travel.
+    const l=layout,top=origin-window.scrollY,scroll=clamp(-top,0,l.total);
+    // Outside the pinned stage, skip redundant animation work.
     const entryLift=Math.min(Math.max(0,top)*.33,160,Math.max(0,(l.h-l.heights[0])/2-24));
-    const centre=l.h/2-entryLift;
-    const ys=l.points.map(p=>p-s.clock+centre),cs=s.centres.map(p=>p-s.clock+centre);
-    const x=l.axis,endX=l.textX-10,lead=Math.max(0,endX-x);
-    set($('densityLayer'),{transform:'translate(0 '+(centre-s.clock)+')'});
-    set($('axis'),{x1:x,x2:x,y1:ys[0],y2:ys.at(-1)});
-    set($('focusTick'),{x1:x-6,x2:x+6,y1:centre,y2:centre,opacity:s.clock>=l.points[0]&&s.clock<=l.points.at(-1)?0.7:0});
-    // Emphasis follows the label's visual approach to centre, rather than
-    // choosing a discrete nearest date (which would flash in dense clusters).
+    const key=scroll-entryLift;if(key===lastScroll)return;lastScroll=key;
+    const s=stateAt(scroll,l),centre=l.h/2-entryLift,shift=centre-s.clock;
+    const x=l.axis,endX=l.textX-10,lead=Math.max(0,endX-x),bend=Math.min(lead*.24,13);
+    set($('calendarLayer'),{transform:'translate(0 '+shift.toFixed(3)+')'});
+    set($('focusTick'),{y1:centre,y2:centre,opacity:s.clock>=l.points[0]&&s.clock<=l.points.at(-1)?0.7:0});
     let focus=0,focusWeight=-1;
     for(let i=0;i<el.length;i++){
-      const p=ys[i],c=cs[i],distance=(c-centre)/(l.h*.29);
-      // On phones, a connector cannot claim focus when its date and card differ.
-      // Fade during the handoff rather than snapping or moving calendar dates.
-      const aligned=l.small?clamp(1-Math.abs(p-c)/.75,0,1):1;
-      const emphasis=Math.exp(-distance*distance)*aligned;
-      el[i].style.transform='translateY('+(c-l.heights[i]/2).toFixed(3)+'px)';
-      el[i].style.setProperty('--emphasis',emphasis.toFixed(4));
-      el[i].style.setProperty('--headline-scale',(1+(reduced.matches ? 0 : .028)*emphasis).toFixed(4));
-      const color=blend([141,145,136],[160,68,48],emphasis);
-      const bend=Math.min(lead*.24,13);
-      set(paths[i],{d:`M ${x} ${p} H ${x+bend} L ${endX-bend} ${c} H ${endX}`,stroke:color,'stroke-opacity':(.30+.62*emphasis).toFixed(3),'stroke-width':(0.75+.65*emphasis).toFixed(3)});
-      set(dots[i],{cx:x,cy:p,r:l.small?2.8:3.2});
-      const focusScore=emphasis*Math.exp(-(((p-centre)/(l.h*.38))**2));
-      if(focusScore>focusWeight){focus=i;focusWeight=focusScore;}
-      // Keep off-screen annotations in the document; clipping is viewport only.
+      const p=l.points[i]+shift,c=s.centres[i]+shift,top=c-l.heights[i]/2,bottom=top+l.heights[i];
+      // A short, smooth fade replaces the abrupt subpixel focus gate.
+      // At the exact anchor, the connector is still perfectly horizontal.
+      const a=clamp(1-Math.abs(p-c)/8,0,1),aligned=l.small?a*a*(3-2*a):1;
+      const distance=(c-centre)/(l.h*.29),emphasis=Math.exp(-distance*distance)*aligned;
+      const state=cardState[i],zone=bottom< -120?-1:top>l.h+120?1:0;
+      // Park distant cards outside the clip in document order. They stay in
+      // the accessibility tree; focusin can bring a keyboard-focused card in.
+      const parked=zone<0?-2*l.h-(l.offsets.at(-1)+l.heights.at(-1))+l.offsets[i]:zone>0?2*l.h+l.offsets[i]:top;
+      const y=parked.toFixed(3),e=(zone?0:emphasis).toFixed(4),sc=(1+(reduced.matches?0:.028)*Number(e)).toFixed(4);
+      if(state.top!==y){el[i].style.transform='translateY('+y+'px)';state.top=y}
+      if(state.zone!==zone){el[i].style.willChange=zone?'auto':'transform';state.zone=zone}
+      if(state.emphasis!==e){el[i].style.setProperty('--emphasis',e);state.emphasis=e}
+      if(state.scale!==sc){el[i].style.setProperty('--headline-scale',sc);state.scale=sc}
+      // A connector may cross the viewport even with its card offscreen.
+      if(Math.max(p,c)>=-12&&Math.min(p,c)<=l.h+12){
+        const color=blend([141,145,136],[160,68,48],emphasis);
+        set(paths[i],{visibility:'visible',d:`M ${x} ${p.toFixed(3)} H ${x+bend} L ${endX-bend} ${c.toFixed(3)} H ${endX}`,stroke:color,'stroke-opacity':(.30+.62*emphasis).toFixed(3),'stroke-width':(0.75+.65*emphasis).toFixed(3)});
+      }else set(paths[i],{visibility:'hidden'});
+      const score=emphasis*Math.exp(-(((p-centre)/(l.h*.38))**2));
+      if(score>focusWeight){focus=i;focusWeight=score}
     }
-    const focusOpacity=clamp((focusWeight-.08)/.65,0,1);
-    set($('focusDot'),{cx:x,cy:ys[focus],r:l.small?7:8.5,opacity:focusOpacity});
-    set($('focusCore'),{cx:x,cy:ys[focus],r:l.small?4:5,opacity:focusOpacity});
-    for(const t of ticks){
-      const y=(t.time-first)/DAY*l.scale-s.clock+centre;
-      set(t.line,{x1:x-(t.major?(l.small?7:14):t.quarter?9:4),x2:x,y1:y,y2:y,'stroke-width':t.major?1.9:t.quarter?1.3:1});
-      if(t.label)set(t.label,{x:l.small?(t.major?5:x-12):x-16,y:y+4,opacity:t.major?1:.88});
-    }
-    set(initial,{x:l.small?5:x-16,y:ys[0]+4});
+    const opacity=clamp((focusWeight-.08)/.65,0,1).toFixed(4),y=(l.points[focus]+shift).toFixed(3);
+    set($('focusDot'),{cy:y,opacity});
+    set($('focusCore'),{cy:y,opacity});
   }
   function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
   function remeasure(){if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;measure()})}
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',remeasure,{passive:true});
-  if('ResizeObserver' in window){const ro=new ResizeObserver(remeasure);el.forEach(a=>ro.observe(a));ro.observe(stage);}
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',remeasure,{passive:true});
+  if(reduced.addEventListener)reduced.addEventListener('change',()=>{lastScroll=NaN;schedule()});
+  if('ResizeObserver' in window){const ro=new ResizeObserver(remeasure);el.forEach(a=>ro.observe(a));ro.observe(stage);const masthead=document.querySelector('.masthead');if(masthead)ro.observe(masthead);}
   entries.addEventListener('focusin',e=>{
     const a=e.target.closest('.milestone');if(!a||!layout)return;
     const b=e.target.getBoundingClientRect();
-    if(b.top<0||b.bottom>window.innerHeight){const i=el.indexOf(a);window.scrollTo(0,window.scrollY+timeline.getBoundingClientRect().top+layout.scrolls[i]);}
+    const bounds=stage.getBoundingClientRect();
+    if(b.top<Math.max(0,bounds.top)||b.bottom>Math.min(bounds.bottom,window.innerHeight)){const i=el.indexOf(a);window.scrollTo(0,origin+layout.scrolls[i]);}
   });
   measure();
 })();
