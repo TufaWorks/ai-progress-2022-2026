@@ -134,14 +134,6 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
         </dl>
         <div class="references"><a href="https://cdn.openai.com/papers/gpt-4.pdf" target="_blank" rel="noopener">GPT-4 technical report</a></div>
       </article>
-      <article class="milestone" data-date="2023-12-14">
-        <div class="meta"><time datetime="2023-12-14">Dec 14, 2023</time></div>
-        <h2>AI makes original mathematical discoveries</h2>
-        <div class="metric"><strong>20 years</strong><span>Largest improvement in the cap set problem’s lower bound over that period</span></div>
-        <p class="lead">Google DeepMind’s FunSearch discovers new mathematical constructions for the longstanding cap set problem, which asks how many points can be arranged in a mathematical grid without three lying on a line. Published in <em>Nature</em>, the result advances mathematical knowledge rather than merely reproducing it.</p>
-        <p class="note">FunSearch combines a language model with automated evaluation and search. It improves a known bound; the full problem remains open.</p>
-        <div class="references"><a href="https://www.nature.com/articles/s41586-023-06924-6" target="_blank" rel="noopener">Nature paper</a><a href="https://deepmind.google/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/" target="_blank" rel="noopener">DeepMind</a></div>
-      </article>
       <article class="milestone" data-date="2024-01-17">
         <div class="meta"><time datetime="2024-01-17">Jan 17, 2024</time></div>
         <h2>AI approaches Olympiad gold-medal standard in geometry</h2>
@@ -150,6 +142,14 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
         <p class="note">Published in <em>Nature</em>. The specialized system combines a language model with symbolic reasoning; this benchmark covers geometry alone, not the entire Olympiad.</p>
         <div class="references"><a href="https://www.nature.com/articles/s41586-023-06747-5" target="_blank" rel="noopener">Nature paper</a><a href="https://deepmind.google/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/" target="_blank" rel="noopener">DeepMind</a></div>
       </article>
+      <article class="milestone" data-date="2024-03-04">
+        <div class="meta"><time datetime="2024-03-04">Mar 4, 2024</time></div>
+        <h2>AI approaches graduate-level scientific reasoning</h2>
+        <div class="metric"><strong>50.4%</strong><span>GPQA Diamond · GPT-4: 35.7%</span></div>
+        <p class="lead">Anthropic releases Claude 3 Opus, a general-purpose model that correctly answers half the questions on a challenging graduate-level science benchmark covering physics, chemistry and biology. Human subject experts are estimated to score roughly 60–80%.</p>
+        <p class="note">Both model scores use zero-shot reasoning prompts, without voting across multiple answers. The original GPQA study estimates expert accuracy between about 65% and 81% on Diamond; the upper figure is affected by question selection.</p>
+        <div class="references"><a href="https://www.anthropic.com/news/claude-3-family" target="_blank" rel="noopener">Anthropic announcement</a><a href="https://www-cdn.anthropic.com/de8ba9b01c9ab7cbabf5c33b80b7bbc618857627/ModelCardClaude3.pdf" target="_blank" rel="noopener">Model card</a><a href="https://arxiv.org/abs/2311.12022" target="_blank" rel="noopener">GPQA study</a></div>
+      </article>
       <article class="milestone" data-date="2024-07-25">
         <div class="meta"><time datetime="2024-07-25">Jul 25, 2024</time></div>
         <h2>AI achieves International Mathematical Olympiad silver-medal standard</h2>
@@ -157,6 +157,14 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
         <p class="lead">Google DeepMind’s AlphaProof and AlphaGeometry 2 reach silver-medal standard. The competition brings together elite pre-university mathematicians from 108 countries for nine hours to solve just six problems. Only 58 contestants scored higher.</p>
         <p class="note">The AI used formally translated problems and longer computation than human contestants.</p>
         <div class="references"><a href="https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/" target="_blank" rel="noopener">DeepMind</a><a href="https://www.imo-official.org/results/individual/year/2024/" target="_blank" rel="noopener">IMO standings</a></div>
+      </article>
+      <article class="milestone" data-date="2024-09-12">
+        <div class="meta"><time datetime="2024-09-12">Sep 12, 2024</time></div>
+        <h2>AI learns to think before answering</h2>
+        <div class="metric"><strong>44.6%</strong><span>AIME · GPT-4o: 9.3%</span></div>
+        <p class="lead">OpenAI releases o1-preview to ChatGPT users, introducing extended thinking to the public. By spending more time reasoning before answering, AI performs substantially better on challenging problems such as the American Invitational Mathematics Examination, a qualifier for the US Mathematical Olympiad.</p>
+        <p class="note">Single-attempt accuracy: GPT-4o 9.3%, public o1-preview 44.6%, and the more advanced, then-unreleased o1 research model 74.4%.</p>
+        <div class="references"><a href="https://openai.com/index/introducing-openai-o1-preview/" target="_blank" rel="noopener">OpenAI launch</a><a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener">Benchmark results</a></div>
       </article>
       <article class="milestone" data-date="2024-12-15" data-estimated="true">
         <div class="meta"><time datetime="2024-12">December 2024 model</time></div>
@@ -327,8 +335,8 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
   <h2>Four years of progress.</h2>
   <dl class="recap">
     <dt>2022</dt><dd>Fails AP Calculus.</dd>
-    <dt>2023</dt><dd>Outperforms most university and graduate school applicants on math benchmarks; begins making original mathematical discoveries.</dd>
-    <dt>2024</dt><dd>Approaches gold-medal standard in Olympiad geometry, then reaches overall silver-medal standard; scores in the 99th percentile on a medical school admission practice exam.</dd>
+    <dt>2023</dt><dd>Outperforms most university and graduate school applicants on math benchmarks.</dd>
+    <dt>2024</dt><dd>Approaches graduate-level scientific reasoning; reaches Olympiad silver-medal standard; extended thinking becomes public; scores in the 99th percentile on a medical school admission practice exam.</dd>
     <dt>2025</dt><dd>Reaches Olympiad gold-medal standard; contributes to solutions of open research problems.</dd>
     <dt>2026</dt><dd>Proposes solutions to four million-dollar mathematical problems; cryptographic discoveries prompt national security intervention and restrictions on advanced AI research.</dd>
   </dl>
@@ -338,7 +346,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <div><strong>102 days</strong><span>Between the first and third of those announcements</span></div>
   </div>
   <p class="historical">Before 2026, only one Millennium Prize problem had been officially solved in 26 years.</p>
-  <p class="historical"><strong>18 of these 26 milestones occurred in 2026; 10 in December alone.</strong> That is more in one month than the eight selected milestones across 2022–2025 combined.</p>
+  <p class="historical"><strong>18 of these 27 milestones occurred in 2026; 10 in December alone.</strong> That is more in one month than the nine selected milestones across 2022–2025 combined.</p>
   <p class="qualification">These are selected events, not a comprehensive measure of AI’s rate of progress.</p>
   <p class="historical"><strong>In 2022, the challenge was getting AI to do mathematics correctly. By December 2026, a leading AI lab was restricting access to advanced mathematics on its newest models to protect digital security.</strong></p>
   <p class="qualification">Formal verification, a proposed proof and the mathematical community’s acceptance are distinct milestones. None of the four AI-related prizes above has been awarded.</p>
@@ -350,7 +358,7 @@ h1{max-width:900px;font-family:var(--serif);font-size:clamp(3.25rem,7.1vw,6.4rem
     <p>For the Clay prizes, publication, at least two years of further scrutiny, and broad community acceptance are required. <a href="https://www.claymath.org/millennium-problems/rules/" target="_blank" rel="noopener">Millennium Prize rules</a> · <a href="https://www.claymath.org/news/millennium-prize-problems-update/" target="_blank" rel="noopener">Clay’s December 4 update</a>.</p>
     <p>Sources are linked alongside each milestone. Viewing the timeline does not require an internet connection; opening the references does.</p>
   </details>
-  <p class="updated">Updated December 24, 2026 · Version 3.13.</p>
+  <p class="updated">Updated December 25, 2026 · Version 3.14.</p>
 </footer>
 </main>
 <script>

@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>V3.13 focus scrolling QA</title><style>body{margin:8px;font:14px system-ui;background:#ddd}section{display:inline-block;vertical-align:top;margin-right:10px}iframe{display:block;border:1px solid #aaa}output{display:block;white-space:pre-wrap;max-width:100%}</style>
+<!doctype html><meta charset="utf-8"><title>V3.14 focus scrolling QA</title><style>body{margin:8px;font:14px system-ui;background:#ddd}section{display:inline-block;vertical-align:top;margin-right:10px}iframe{display:block;border:1px solid #aaa}output{display:block;white-space:pre-wrap;max-width:100%}</style>
 <div id="results">Running…</div><div id="frames"></div>
 <script>
 const sizes=location.search.includes('desktop')?[[1100,760]]:[[390,760],[320,640]];
@@ -23,7 +23,7 @@ async function test(frame,out){
    for(let i=1;i<cards.length;i++){const b=cards[i].getBoundingClientRect(),p=cards[i-1].getBoundingClientRect();if(b.top<stage.bottom&&b.bottom>stage.top&&p.bottom>stage.top&&p.top<stage.bottom&&b.top<p.bottom+(small?27:39))err.push('collision');}
  }
  // Actual scroll events with animation-frame paints, both directions, around a sparse and crowded date.
- for(const i of [2,23]){
+ for(const i of [cards.findIndex(c=>c.dataset.date==="2024-03-04"),cards.findIndex(c=>c.dataset.date==="2024-09-12"),cards.findIndex(c=>c.dataset.date==="2026-12-18")+1]){
    for(const f of [0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1,.5,0]){
      w.scrollTo(0,origin+anchors[i]+(anchors[i+1]-anchors[i])*f);await next();frames++;verify(f===0?i:f===1?i+1:undefined);
    }

@@ -5,16 +5,20 @@ const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
 assert.equal((html.match(/<script>/g)||[]).length,1);
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel\s*=\s*["']stylesheet|<(?:img|iframe|audio|video)\b[^>]*\bsrc\s*=|@import\s|\bfetch\s*\(/i.test(html),'self-contained, no external runtime resources');
 const dates=[...html.matchAll(/<article class="milestone" data-date="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(dates.length,26);
-assert.deepEqual(dates.slice(2,4),["2023-12-14","2024-01-17"]);
+assert.equal(dates.length,27);
+assert.equal(dates.filter(d=>d.startsWith("2026")).length,18);
+assert.equal(dates.filter(d=>d.startsWith("2026-12")).length,10);
+assert.ok(!html.includes("FunSearch"));
+assert.ok(html.includes("18 of these 27 milestones")&&html.includes("nine selected milestones"));
+assert.deepEqual(dates.slice(2,6),["2024-01-17","2024-03-04","2024-07-25","2024-09-12"]);
 assert.equal(dates.filter(d=>d==="2026-12-18").length,2);
 assert.equal(dates.at(-1),"2026-12-21");
 assert.deepEqual(dates,dates.slice().sort());
 const script=html.split('<script>')[1].split('</script>')[0].replace(/measure\(\);\s*\}\)\(\);\s*$/, 'measure(); globalThis.test={pack,stateAt,angleIntensity,focusAt,densityAt,samples,peak,get layout(){return layout},measure,paint};})();');
 for(const scenario of [
- {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,335,325,280,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
- {name:'phone',width:375,height:820,axis:54,left:97,heights:[490,530,490,465,370,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
- {name:'short phone',width:320,height:430,axis:48,left:85,heights:[620,650,650,610,480,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
+ {name:'desktop',width:1100,height:936,axis:106,left:240,heights:[335,355,325,365,280,350,290,295,230,260,245,360,360,320,315,230,235,230,270,330,290,325,465,330,310,350,310]},
+ {name:'phone',width:375,height:820,axis:54,left:97,heights:[490,530,465,530,370,510,380,425,290,380,340,470,550,430,445,320,340,320,360,525,385,460,615,460,475,490,415]},
+ {name:'short phone',width:320,height:430,axis:48,left:85,heights:[620,650,610,680,480,660,510,570,330,480,445,605,740,580,590,410,430,410,450,700,500,620,820,660,690,600,620]}
 ]){
  let scroll=0;const listeners={},pending=[];
  const make=(tag='div',data={})=>({tag,data,children:[],attrs:{},style:{setProperty(k,v){this[k]=v}},dataset:data,classList:{add(){}},
