@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.equal((html.match(/<script>/g)||[]).length,1);
 assert.ok(!/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\brel\s*=\s*["']stylesheet|<(?:img|iframe|audio|video)\b[^>]*\bsrc\s*=|@import\s|\bfetch\s*\(/i.test(html),'self-contained, no external runtime resources');
 const dates=[...html.matchAll(/<article class="milestone" data-date="([^"]+)"/g)].map(m=>m[1]);
